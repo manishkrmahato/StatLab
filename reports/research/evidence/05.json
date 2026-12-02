@@ -1,0 +1,126 @@
+{
+  "condition": {
+    "methods": [
+      "welch",
+      "known_normal_z"
+    ],
+    "id": 5,
+    "module": "reliability",
+    "name": "unequal-normal-0",
+    "final_replications": 10000,
+    "n": 120,
+    "effect": 0,
+    "distribution": "normal",
+    "allocation": 0.3,
+    "treatment_sd": 1.75
+  },
+  "replications": 10000,
+  "completed_replications": 10000,
+  "all_methods_succeeded": 10000,
+  "targets": {
+    "known_normal_z_rejection": 0.049999999999999954
+  },
+  "methods": {
+    "welch": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": -0.0029973599177273505,
+          "mcse": 0.0030895239291849307,
+          "denominator": 10000
+        },
+        "rmse": {
+          "value": 0.3089514850238308,
+          "mcse": 0.002214593465862195,
+          "denominator": 10000
+        },
+        "empirical_sd": {
+          "value": 0.3089523929184931,
+          "mcse": 0.002214595271052766,
+          "denominator": 10000
+        },
+        "coverage": {
+          "value": 0.953,
+          "mcse": 0.0021164942605156004,
+          "mc_interval_95": [
+            0.9486751536463595,
+            0.9569769438298074
+          ],
+          "denominator": 10000
+        },
+        "width": {
+          "value": 1.2473462876593726,
+          "mcse": 0.001321763881355357,
+          "denominator": 10000
+        },
+        "reject": {
+          "value": 0.047,
+          "mcse": 0.0021164942605156004,
+          "mc_interval_95": [
+            0.04302305617019257,
+            0.051324846353640416
+          ],
+          "denominator": 10000
+        }
+      }
+    },
+    "known_normal_z": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": -0.0029973599177273505,
+          "mcse": 0.0030895239291849307,
+          "denominator": 10000
+        },
+        "rmse": {
+          "value": 0.3089514850238308,
+          "mcse": 0.002214593465862195,
+          "denominator": 10000
+        },
+        "empirical_sd": {
+          "value": 0.3089523929184931,
+          "mcse": 0.002214595271052766,
+          "denominator": 10000
+        },
+        "coverage": {
+          "value": 0.9529,
+          "mcse": 0.0021186334890174086,
+          "mc_interval_95": [
+            0.9485710055361981,
+            0.9568811687396429
+          ],
+          "denominator": 10000
+        },
+        "width": {
+          "value": 1.220692295969744,
+          "mcse": 2.3164146453766302e-18,
+          "denominator": 10000
+        },
+        "reject": {
+          "value": 0.0471,
+          "mcse": 0.0021186334890174086,
+          "mc_interval_95": [
+            0.043118831260357066,
+            0.051428994463801794
+          ],
+          "denominator": 10000
+        }
+      }
+    }
+  },
+  "evidence": {
+    "file": "05.npz",
+    "sha256": "e8f9249384db37252b1ea3fc6c70ed8b66c643da375065814eccf99c00cdcc2a",
+    "bytes": 235692,
+    "failed_rows": {
+      "welch": {},
+      "known_normal_z": {}
+    },
+    "worker_peak_rss_bytes": 130322432
+  },
+  "wall_seconds": 4.208089399999153
+}

@@ -1,0 +1,278 @@
+{
+  "condition": {
+    "methods": [
+      "naive",
+      "outcome_regression",
+      "ipw",
+      "aipw"
+    ],
+    "propensity_quadratic": false,
+    "outcome_quadratic": true,
+    "effect": 0.5,
+    "confounding": 1,
+    "id": 40,
+    "module": "causal",
+    "name": "outcome-only-2400",
+    "final_replications": 10000,
+    "n": 2400
+  },
+  "replications": 10000,
+  "completed_replications": 10000,
+  "all_methods_succeeded": 10000,
+  "targets": {},
+  "methods": {
+    "naive": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": 1.3491687718502654,
+          "mcse": 0.0007406337067606226,
+          "denominator": 10000
+        },
+        "rmse": {
+          "value": 1.3511999146216545,
+          "mcse": 0.0007405157432682562,
+          "denominator": 10000
+        },
+        "empirical_sd": {
+          "value": 0.07406337067606225,
+          "mcse": 0.0005202612141842254,
+          "denominator": 10000
+        },
+        "coverage": {
+          "value": 0.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.0,
+            0.0003839983706765959
+          ],
+          "denominator": 10000
+        },
+        "width": {
+          "value": 0.29326992878260605,
+          "mcse": 4.3038117723414394e-05,
+          "denominator": 10000
+        },
+        "reject": {
+          "value": 1.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.9996160016293234,
+            1.0
+          ],
+          "denominator": 10000
+        }
+      }
+    },
+    "outcome_regression": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": 0.0009749113536229059,
+          "mcse": 0.0004814352372866107,
+          "denominator": 10000
+        },
+        "rmse": {
+          "value": 0.04815098700205297,
+          "mcse": 0.00034161217204066853,
+          "denominator": 10000
+        },
+        "empirical_sd": {
+          "value": 0.04814352372866107,
+          "mcse": 0.00034164115524171716,
+          "denominator": 10000
+        },
+        "coverage": {
+          "value": 0.9475,
+          "mcse": 0.0022304422178681797,
+          "mc_interval_95": [
+            0.9429542554162056,
+            0.9517020660420388
+          ],
+          "denominator": 10000
+        },
+        "width": {
+          "value": 0.1880556089171288,
+          "mcse": 5.0703087989252954e-05,
+          "denominator": 10000
+        },
+        "reject": {
+          "value": 1.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.9996160016293234,
+            1.0
+          ],
+          "denominator": 10000
+        }
+      }
+    },
+    "ipw": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": 0.6523479775663288,
+          "mcse": 0.0005937325879681542,
+          "denominator": 10000
+        },
+        "rmse": {
+          "value": 0.655044055905133,
+          "mcse": 0.0005928647189031507,
+          "denominator": 10000
+        },
+        "empirical_sd": {
+          "value": 0.05937325879681542,
+          "mcse": 0.00042393520451229486,
+          "denominator": 10000
+        },
+        "coverage": {
+          "value": 0.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.0,
+            0.0003839983706765959
+          ],
+          "denominator": 10000
+        },
+        "width": {
+          "value": 0.23209600446240375,
+          "mcse": 5.015571741024999e-05,
+          "denominator": 10000
+        },
+        "reject": {
+          "value": 1.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.9996160016293234,
+            1.0
+          ],
+          "denominator": 10000
+        },
+        "ess_control": {
+          "value": 1167.404967835381,
+          "mcse": 0.27329941881367953,
+          "denominator": 10000
+        },
+        "ess_treatment": {
+          "value": 975.0045890567669,
+          "mcse": 0.3739373361735519,
+          "denominator": 10000
+        },
+        "max_weight": {
+          "value": 4.489291492259385,
+          "mcse": 0.003488722395932415,
+          "quantiles_05_50_95": [
+            3.9578238157312575,
+            4.464492274011182,
+            5.0931760427680945
+          ],
+          "denominator": 10000
+        },
+        "min_overlap": {
+          "value": 0.22391955830272556,
+          "mcse": 0.00017109252412961522,
+          "quantiles_05_50_95": [
+            0.19621075247225156,
+            0.22385812403029753,
+            0.2523676232734291
+          ],
+          "denominator": 10000
+        }
+      }
+    },
+    "aipw": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": 0.0009683980444927378,
+          "mcse": 0.0004815385132415786,
+          "denominator": 10000
+        },
+        "rmse": {
+          "value": 0.048161180558432555,
+          "mcse": 0.00034172672253896896,
+          "denominator": 10000
+        },
+        "empirical_sd": {
+          "value": 0.04815385132415786,
+          "mcse": 0.00034175336609853374,
+          "denominator": 10000
+        },
+        "coverage": {
+          "value": 0.9477,
+          "mcse": 0.0022264246442827715,
+          "mc_interval_95": [
+            0.9431620418982289,
+            0.9518941259606672
+          ],
+          "denominator": 10000
+        },
+        "width": {
+          "value": 0.18807462303455216,
+          "mcse": 5.11230210556841e-05,
+          "denominator": 10000
+        },
+        "reject": {
+          "value": 1.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.9996160016293234,
+            1.0
+          ],
+          "denominator": 10000
+        },
+        "ess_control": {
+          "value": 1167.404967835381,
+          "mcse": 0.27329941881367953,
+          "denominator": 10000
+        },
+        "ess_treatment": {
+          "value": 975.0045890567669,
+          "mcse": 0.3739373361735519,
+          "denominator": 10000
+        },
+        "max_weight": {
+          "value": 4.489291492259385,
+          "mcse": 0.003488722395932415,
+          "quantiles_05_50_95": [
+            3.9578238157312575,
+            4.464492274011182,
+            5.0931760427680945
+          ],
+          "denominator": 10000
+        },
+        "min_overlap": {
+          "value": 0.22391955830272556,
+          "mcse": 0.00017109252412961522,
+          "quantiles_05_50_95": [
+            0.19621075247225156,
+            0.22385812403029753,
+            0.2523676232734291
+          ],
+          "denominator": 10000
+        }
+      }
+    }
+  },
+  "evidence": {
+    "file": "40.npz",
+    "sha256": "9f2fc6590e8405dabf3db3d0d217c5481e2b3542c692779fd95b327f8534b2e1",
+    "bytes": 1171940,
+    "failed_rows": {
+      "naive": {},
+      "outcome_regression": {},
+      "ipw": {},
+      "aipw": {}
+    },
+    "worker_peak_rss_bytes": 152244224
+  },
+  "wall_seconds": 45.74615300000005
+}

@@ -1,0 +1,212 @@
+{
+  "condition": {
+    "methods": [
+      "fixed",
+      "naive",
+      "bonferroni_looks"
+    ],
+    "id": 26,
+    "module": "sequential",
+    "name": "looks-4-0.3",
+    "final_replications": 10000,
+    "effect": 0.3,
+    "looks_per_arm": [
+      50,
+      100,
+      150,
+      200
+    ]
+  },
+  "replications": 10000,
+  "completed_replications": 10000,
+  "all_methods_succeeded": 10000,
+  "targets": {
+    "fixed_rejection": 0.8508387683270561,
+    "maximum_n": 400
+  },
+  "methods": {
+    "fixed": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "reject": {
+          "value": 0.8593,
+          "mcse": 0.003477292072290679,
+          "mc_interval_95": [
+            0.8523469148053394,
+            0.8659771439654923
+          ],
+          "denominator": 10000
+        },
+        "stopping_n": {
+          "value": 400.0,
+          "mcse": 0.0,
+          "denominator": 10000
+        },
+        "stop_look_1": {
+          "value": 0.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.0,
+            0.0003839983706765959
+          ],
+          "denominator": 10000
+        },
+        "stop_look_2": {
+          "value": 0.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.0,
+            0.0003839983706765959
+          ],
+          "denominator": 10000
+        },
+        "stop_look_3": {
+          "value": 0.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.0,
+            0.0003839983706765959
+          ],
+          "denominator": 10000
+        },
+        "stop_look_4": {
+          "value": 1.0,
+          "mcse": 0.0,
+          "mc_interval_95": [
+            0.9996160016293234,
+            1.0
+          ],
+          "denominator": 10000
+        }
+      }
+    },
+    "naive": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "reject": {
+          "value": 0.8936,
+          "mcse": 0.003083643119021484,
+          "mc_interval_95": [
+            0.8874046014402782,
+            0.899493115042325
+          ],
+          "denominator": 10000
+        },
+        "stopping_n": {
+          "value": 228.63,
+          "mcse": 1.1358086617611318,
+          "denominator": 10000
+        },
+        "stop_look_1": {
+          "value": 0.3259,
+          "mcse": 0.004687335715692994,
+          "mc_interval_95": [
+            0.31678182496623775,
+            0.33515188326643175
+          ],
+          "denominator": 10000
+        },
+        "stop_look_2": {
+          "value": 0.2788,
+          "mcse": 0.004484313426455679,
+          "mc_interval_95": [
+            0.2700975641355248,
+            0.2876723167436624
+          ],
+          "denominator": 10000
+        },
+        "stop_look_3": {
+          "value": 0.1784,
+          "mcse": 0.0038286825254894275,
+          "mc_interval_95": [
+            0.1710202137345064,
+            0.18602677401751275
+          ],
+          "denominator": 10000
+        },
+        "stop_look_4": {
+          "value": 0.2169,
+          "mcse": 0.004121545549156454,
+          "mc_interval_95": [
+            0.20893185245187848,
+            0.22508556742559863
+          ],
+          "denominator": 10000
+        }
+      }
+    },
+    "bonferroni_looks": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "reject": {
+          "value": 0.7401,
+          "mcse": 0.004386014445059572,
+          "mc_interval_95": [
+            0.7314129575348286,
+            0.7486026464475725
+          ],
+          "denominator": 10000
+        },
+        "stopping_n": {
+          "value": 287.1,
+          "mcse": 1.1206625667250807,
+          "denominator": 10000
+        },
+        "stop_look_1": {
+          "value": 0.1598,
+          "mcse": 0.003664387912582044,
+          "mc_interval_95": [
+            0.1527491177635669,
+            0.16711215472784144
+          ],
+          "denominator": 10000
+        },
+        "stop_look_2": {
+          "value": 0.2213,
+          "mcse": 0.004151427999549497,
+          "mc_interval_95": [
+            0.2132716361743304,
+            0.22954240451748473
+          ],
+          "denominator": 10000
+        },
+        "stop_look_3": {
+          "value": 0.207,
+          "mcse": 0.004051757849892737,
+          "mc_interval_95": [
+            0.19917233675200943,
+            0.21505268629320703
+          ],
+          "denominator": 10000
+        },
+        "stop_look_4": {
+          "value": 0.4119,
+          "mcse": 0.004922018044071214,
+          "mc_interval_95": [
+            0.40228912748438656,
+            0.4215785330285265
+          ],
+          "denominator": 10000
+        }
+      }
+    }
+  },
+  "evidence": {
+    "file": "26.npz",
+    "sha256": "220f9b18f3c6bbae9851f0615d3aed2173c64af91e01e6bd73114b679ce72bde",
+    "bytes": 41564,
+    "failed_rows": {
+      "fixed": {},
+      "naive": {},
+      "bonferroni_looks": {}
+    },
+    "worker_peak_rss_bytes": 146952192
+  },
+  "wall_seconds": 1.9357859000010649
+}

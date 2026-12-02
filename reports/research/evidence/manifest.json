@@ -1,0 +1,23 @@
+{
+  "stage": "final",
+  "stage_id": 2,
+  "matrix_sha256": "4945902f89596be67434b5426b477b503017325841d442dae0eb07063afdb969",
+  "lock_sha256": "d59a5271c35f8d0e66017e14fb5fb412fe1d7d4f2a00aac617e7759a5e3392d5",
+  "sources": {
+    "causal.py": "21942313fe875a1fca49d3c3a50f04c1c2b7d85067a43f56a240e2ea9cbf3375",
+    "design.py": "257507c8aa021b0cf6a3c3457b4999196ba3fa6db77f4f4865395b5c5acd4d21",
+    "estimators.py": "97607c772370db88cf1d318d72322069c0a71e399645b969b857eb8bd5b0d0b3",
+    "monitoring.py": "74024270d33c9b70628ffc6a81b2a376dc640c4028ebe9b2c19a9eaf7e28b696",
+    "run.py": "085901177141a947cb90f6e10fafcf199d06e806718131e7f67fd20cf9a437bc",
+    "hypothesis_testing.py": "966efad381fdce1d1276e358fd88717b97e259d24c0c87b6c9edc817003d0c5b"
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "scipy": "1.16.2",
+    "statsmodels": "0.15.0",
+    "psutil": "7.2.2"
+  },
+  "python": "3.13.1",
+  "openblas_num_threads": "1",
+  "bootstrap_batch": 32
+}

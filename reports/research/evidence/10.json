@@ -1,0 +1,76 @@
+{
+  "condition": {
+    "methods": [
+      "welch"
+    ],
+    "id": 10,
+    "module": "reliability",
+    "name": "heavy-tailed-0.35",
+    "final_replications": 5000,
+    "n": 400,
+    "effect": 0.35,
+    "distribution": "heavy_tailed",
+    "allocation": 0.3
+  },
+  "replications": 5000,
+  "completed_replications": 5000,
+  "all_methods_succeeded": 5000,
+  "targets": {},
+  "methods": {
+    "welch": {
+      "attempted": 5000,
+      "completed": 5000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": -0.0023768884906861954,
+          "mcse": 0.0015256712538848556,
+          "denominator": 5000
+        },
+        "rmse": {
+          "value": 0.10789664406632472,
+          "mcse": 0.0011652729933710314,
+          "denominator": 5000
+        },
+        "empirical_sd": {
+          "value": 0.10788124894833642,
+          "mcse": 0.0011652697694371455,
+          "denominator": 5000
+        },
+        "coverage": {
+          "value": 0.951,
+          "mcse": 0.003053140077504891,
+          "mc_interval_95": [
+            0.9446626045465057,
+            0.9566449282990527
+          ],
+          "denominator": 5000
+        },
+        "width": {
+          "value": 0.41891573808278953,
+          "mcse": 0.001257129664794021,
+          "denominator": 5000
+        },
+        "reject": {
+          "value": 0.8952,
+          "mcse": 0.004332106350158756,
+          "mc_interval_95": [
+            0.8864045189533949,
+            0.903388689429232
+          ],
+          "denominator": 5000
+        }
+      }
+    }
+  },
+  "evidence": {
+    "file": "10.npz",
+    "sha256": "7b8025d7f910c95549bc89d4b206d332161eda9ed52c9a8d61c7eb2e87080dcc",
+    "bytes": 77594,
+    "failed_rows": {
+      "welch": {}
+    },
+    "worker_peak_rss_bytes": 130265088
+  },
+  "wall_seconds": 1.7029893999970227
+}

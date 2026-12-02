@@ -1,0 +1,183 @@
+{
+  "condition": {
+    "methods": [
+      "welch",
+      "cuped",
+      "interacted_ols"
+    ],
+    "distribution": "normal",
+    "allocation": 0.25,
+    "id": 24,
+    "module": "variance",
+    "name": "heterogeneous-nonlinear",
+    "final_replications": 5000,
+    "n": 200,
+    "rho": 0.7,
+    "effect": 0.25,
+    "curvature": 0.4,
+    "slope_shift": 0.7
+  },
+  "replications": 5000,
+  "completed_replications": 5000,
+  "all_methods_succeeded": 5000,
+  "targets": {},
+  "methods": {
+    "welch": {
+      "attempted": 5000,
+      "completed": 5000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": -0.0009141256808669817,
+          "mcse": 0.0036054604155850477,
+          "denominator": 5000
+        },
+        "rmse": {
+          "value": 0.2549206941829274,
+          "mcse": 0.0025220640040653757,
+          "denominator": 5000
+        },
+        "empirical_sd": {
+          "value": 0.2549445509159855,
+          "mcse": 0.002522859485828213,
+          "denominator": 5000
+        },
+        "coverage": {
+          "value": 0.9482,
+          "mcse": 0.0031345361799495442,
+          "mc_interval_95": [
+            0.9417056781071299,
+            0.9540061538693211
+          ],
+          "denominator": 5000
+        },
+        "width": {
+          "value": 1.0052247581907974,
+          "mcse": 0.0017975444320581645,
+          "denominator": 5000
+        },
+        "reject": {
+          "value": 0.1424,
+          "mcse": 0.0049426039560917035,
+          "mc_interval_95": [
+            0.1329880010114472,
+            0.15236105941965772
+          ],
+          "denominator": 5000
+        }
+      }
+    },
+    "cuped": {
+      "attempted": 5000,
+      "completed": 5000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": -0.002046487062417243,
+          "mcse": 0.002399833216476771,
+          "denominator": 5000
+        },
+        "rmse": {
+          "value": 0.1696892048550996,
+          "mcse": 0.0017035943851091513,
+          "denominator": 5000
+        },
+        "empirical_sd": {
+          "value": 0.1696938341087449,
+          "mcse": 0.001704535830921259,
+          "denominator": 5000
+        },
+        "coverage": {
+          "value": 0.9392,
+          "mcse": 0.003379786471260909,
+          "mc_interval_95": [
+            0.932233191279953,
+            0.9454924593315089
+          ],
+          "denominator": 5000
+        },
+        "width": {
+          "value": 0.649078455591235,
+          "mcse": 0.0009980894057746114,
+          "denominator": 5000
+        },
+        "reject": {
+          "value": 0.3202,
+          "mcse": 0.006598719619753822,
+          "mc_interval_95": [
+            0.30741030137172504,
+            0.33326576424771753
+          ],
+          "denominator": 5000
+        },
+        "variance_reduction": {
+          "value": 0.5569623275778046,
+          "mcse": 0.006693642877008967,
+          "paired_replications": 5000
+        }
+      }
+    },
+    "interacted_ols": {
+      "attempted": 5000,
+      "completed": 5000,
+      "failures": {},
+      "metrics": {
+        "bias": {
+          "value": -0.013517148449955852,
+          "mcse": 0.0022875644658767952,
+          "denominator": 5000
+        },
+        "rmse": {
+          "value": 0.16230291518867904,
+          "mcse": 0.0016514064934782932,
+          "denominator": 5000
+        },
+        "empirical_sd": {
+          "value": 0.16175523462228647,
+          "mcse": 0.0016523177415492022,
+          "denominator": 5000
+        },
+        "coverage": {
+          "value": 0.9382,
+          "mcse": 0.0034056529027983555,
+          "mc_interval_95": [
+            0.9311833900248039,
+            0.9445437959905483
+          ],
+          "denominator": 5000
+        },
+        "width": {
+          "value": 0.6198680453779296,
+          "mcse": 0.0009764210106477993,
+          "denominator": 5000
+        },
+        "reject": {
+          "value": 0.3204,
+          "mcse": 0.006599809049957368,
+          "mc_interval_95": [
+            0.3076080153804463,
+            0.3334677431582183
+          ],
+          "denominator": 5000
+        },
+        "variance_reduction": {
+          "value": 0.5974450049066651,
+          "mcse": 0.009001397632597498,
+          "paired_replications": 5000
+        }
+      }
+    }
+  },
+  "evidence": {
+    "file": "24.npz",
+    "sha256": "d6f6ba2b96c6d45a895c4dde3da6f95df35f5f15aa0f2fc9198a347784bd794f",
+    "bytes": 234821,
+    "failed_rows": {
+      "welch": {},
+      "cuped": {},
+      "interacted_ols": {}
+    },
+    "worker_peak_rss_bytes": 130523136
+  },
+  "wall_seconds": 5.822912299998279
+}

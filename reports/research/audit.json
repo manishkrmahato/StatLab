@@ -1,0 +1,21 @@
+{
+  "conditions": 42,
+  "primary": 29,
+  "replications": 355000,
+  "completed_replications": 355000,
+  "replication_evidence_bytes": 16469610,
+  "same_seed_replications": 126,
+  "method_evaluations": 1030000,
+  "successful_method_evaluations": 1030000,
+  "failed_method_evaluations": 0,
+  "all_methods_succeeded_replications": 355000,
+  "stress": 13,
+  "metric_rows": 822,
+  "paired_contrasts": 542,
+  "method_failure_reasons": {},
+  "execution_failures": 0,
+  "matrix_sha256": "4945902f89596be67434b5426b477b503017325841d442dae0eb07063afdb969",
+  "seed": 20261202,
+  "stage_id": 2,
+  "final_json_sha256": "b7fd0facba3531f807d29feb96abb9eb875687f72ad0ce8ae5d427fe05d463c5"
+}

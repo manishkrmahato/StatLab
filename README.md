@@ -13,7 +13,7 @@ StatLab uses simulations with known effects to study when online experiment esti
 3. How does repeated significance checking affect false positives, and how do scheduled monitoring and multiple-testing corrections control errors?
 4. How accurately do crude, regression, weighting, and doubly robust estimators recover the population ATE under confounding, model misspecification, and limited overlap?
 
-[Methodology](studies/README.md) · [Experiment matrix](studies/matrix.toml) · [Milestone 1 pilot data](reports/pilot.json)
+[Methodology](studies/README.md) · [Experiment matrix](studies/matrix.toml) · [Milestone 2 findings](reports/research/findings.md)
 
 ## Run locally
 
@@ -49,8 +49,16 @@ The source CSVs and generated row-level artifacts are Git-ignored. The project's
 | `src/research/` | Estimators, data-generating processes, monitoring and Monte Carlo execution |
 | `studies/` | Methodology and predefined experiment matrix |
 | `src/`, `sql/`, `notebooks/` | Existing landing-page pipeline, SQL, and analysis notebooks |
-| `reports/` | Pilot summary, original case-study report and figures |
+| `reports/` | Historical case study, pilot summary, and audited final simulations with figures |
 | `tests/` | Mathematical checks, case-study tests and SQL/Python reconciliation |
 | `pyproject.toml`, `uv.lock` | Locked dependencies and optional notebook tools |
 
-Milestone 1 development used AI assistance for implementation, verification, and documentation. The full final simulation matrix was deferred to the next milestone.
+The completed study contains 355,000 independent experiments across 42 conditions. The [frozen execution record](studies/final-run.json), [audit](reports/research/audit.json), and [paired numerical comparisons](reports/research/paired.csv) are available for review. AI assistance was used for implementation, verification, and documentation.
+
+Recalculate the tables and render the figures from the saved replication evidence with these commands.
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = "1"
+uv run --locked python -m scripts.audit_research
+uv run --locked python -m scripts.plot_research
+```

@@ -1,0 +1,115 @@
+{
+  "condition": {
+    "methods": [
+      "unadjusted",
+      "bonferroni",
+      "fdr_bh"
+    ],
+    "m": 20,
+    "id": 29,
+    "module": "multiple",
+    "name": "family-0-0",
+    "final_replications": 10000,
+    "rho": 0,
+    "alternatives": 0,
+    "effect": 0
+  },
+  "replications": 10000,
+  "completed_replications": 10000,
+  "all_methods_succeeded": 10000,
+  "targets": {
+    "unadjusted_fwer": 0.6415140775914581
+  },
+  "methods": {
+    "unadjusted": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "fwer": {
+          "value": 0.6405,
+          "mcse": 0.0047987787850434175,
+          "mc_interval_95": [
+            0.6310427360663889,
+            0.6498493603914509
+          ],
+          "denominator": 10000
+        },
+        "fdr": {
+          "value": 0.6405,
+          "mcse": 0.0047987787850434175,
+          "denominator": 10000
+        },
+        "discoveries": {
+          "value": 1.0,
+          "mcse": 0.009839191072852322,
+          "denominator": 10000
+        }
+      }
+    },
+    "bonferroni": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "fwer": {
+          "value": 0.0482,
+          "mcse": 0.002141993187076314,
+          "mc_interval_95": [
+            0.044172692916622396,
+            0.05257428801112097
+          ],
+          "denominator": 10000
+        },
+        "fdr": {
+          "value": 0.0482,
+          "mcse": 0.002141993187076314,
+          "denominator": 10000
+        },
+        "discoveries": {
+          "value": 0.0491,
+          "mcse": 0.0022021362220339684,
+          "denominator": 10000
+        }
+      }
+    },
+    "fdr_bh": {
+      "attempted": 10000,
+      "completed": 10000,
+      "failures": {},
+      "metrics": {
+        "fwer": {
+          "value": 0.0496,
+          "mcse": 0.002171279679254738,
+          "mc_interval_95": [
+            0.04551483891184551,
+            0.054031066820459946
+          ],
+          "denominator": 10000
+        },
+        "fdr": {
+          "value": 0.0496,
+          "mcse": 0.002171279679254738,
+          "denominator": 10000
+        },
+        "discoveries": {
+          "value": 0.0557,
+          "mcse": 0.0025769002777570093,
+          "denominator": 10000
+        }
+      }
+    }
+  },
+  "evidence": {
+    "file": "29.npz",
+    "sha256": "146d37ae8eeb63d0803cb03398dccbdc8e13f2693406fc18082150bed7628e61",
+    "bytes": 20757,
+    "failed_rows": {
+      "unadjusted": {},
+      "bonferroni": {},
+      "fdr_bh": {}
+    },
+    "worker_peak_rss_bytes": 136126464
+  },
+  "wall_seconds": 2.0205960999992385
+}

@@ -1,2 +1,9 @@
 studies/matrix.toml text eol=lf
 uv.lock text eol=lf
+reports/research/**/*.json text eol=lf
+reports/research/**/*.csv text eol=lf
+reports/research/**/*.md text eol=lf
+reports/research/SHA256SUMS text eol=lf
+reports/research/**/*.npz -text
+reports/research/**/*.pdf -text
+reports/research/**/*.png -text
