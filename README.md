@@ -56,4 +56,4 @@ The historical case study covers **294,478 raw records and 290,584 unique visito
 
 `src/`, `sql/`, and `notebooks/` contain the estimators and historical pipeline. `tests/` and `scripts/` provide verification and artifact generation. `studies/` holds the frozen specification, and `reports/` holds the evidence, figures, and manuscript.
 
-The [MIT license](LICENSE) applies to the software. The repository specifies no separate reuse license for the research text and figures. Third-party CSV redistribution rights remain unverified. OpenAI Codex assisted with implementation, testing, artifact verification, and drafting.
+The [MIT license](LICENSE) applies to the software. The repository specifies no separate reuse license for the research text and figures. Third-party CSV redistribution rights remain unverified.
