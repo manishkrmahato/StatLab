@@ -5,16 +5,15 @@ and benchmarks against SciPy and Statsmodels.
 """
 
 import pytest
-import numpy as np
 from scipy import stats
-from statsmodels.stats.proportion import proportions_ztest, confint_proportions_2indep
+from statsmodels.stats.proportion import proportions_ztest
 
 from src.hypothesis_testing import (
-    two_proportion_z_test,
     chi_square_test,
+    confidence_interval_difference,
     fishers_exact_test,
     sample_ratio_mismatch_test,
-    confidence_interval_difference,
+    two_proportion_z_test,
 )
 
 
@@ -48,7 +47,7 @@ def test_chi_square_test_against_scipy():
 
     res = chi_square_test(conv_c, n_c, conv_t, n_t, correction=False)
     table = [[conv_t, n_t - conv_t], [conv_c, n_c - conv_c]]
-    scipy_chi2, scipy_p, dof, _ = stats.chi2_contingency(table, correction=False)
+    scipy_chi2, scipy_p, _dof, _ = stats.chi2_contingency(table, correction=False)
 
     assert pytest.approx(res.chi2_stat, rel=1e-5) == scipy_chi2
     assert pytest.approx(res.p_value, rel=1e-5) == scipy_p
@@ -101,8 +100,12 @@ def test_confidence_interval_difference_wald_and_score():
     conv_c, n_c = 17489, 145274
     conv_t, n_t = 17264, 145310
 
-    wald = confidence_interval_difference(conv_c, n_c, conv_t, n_t, confidence_level=0.95, method="wald")
-    score = confidence_interval_difference(conv_c, n_c, conv_t, n_t, confidence_level=0.95, method="score")
+    wald = confidence_interval_difference(
+        conv_c, n_c, conv_t, n_t, confidence_level=0.95, method="wald"
+    )
+    score = confidence_interval_difference(
+        conv_c, n_c, conv_t, n_t, confidence_level=0.95, method="score"
+    )
 
     # In large samples, Wald and Score are very close but distinct calculations
     assert pytest.approx(wald.lower, rel=1e-3) == score.lower

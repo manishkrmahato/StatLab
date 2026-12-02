@@ -12,7 +12,9 @@ This project analyzes an e-commerce landing-page A/B test dataset originally use
 
 ## 1. Overview & Provenance
 
-The dataset was originally released as part of the Udacity curriculum project *Analyze A/B Test Results*. The files are mirrored in a public GitHub repository.
+The files are attributed to the Udacity curriculum project *Analyze A/B Test Results*. The documented mirror redirects to a public project repository. Both local CSVs matched the reference hashes in the Milestone 1 check. The mirror's repository license provides no independently verified permission from the original dataset rights holder. [Public mirror](https://github.com/abhishek-tiwari-nitrr/Analyze-AB-Test-Results)
+
+The eight pre-StatLab commits, from `b85d8c2` through `8eeb82e`, retain rendered visitor-level examples in the EDA notebook and an individual identifier in both the notebook and its historical generator. Five distinct identifier/timestamp pairs matched the hash-verified raw file. The current notebook and generator omit the examples and identifier. The history scan found no tracked dataset archive or confirmed credentials within its scope. Redistribution rights remain unverified, and the historical examples are still reachable.
 
 ### Primary dataset: `ab_data.csv`
 

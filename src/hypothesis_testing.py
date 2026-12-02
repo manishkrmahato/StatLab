@@ -5,10 +5,10 @@ Implements two-proportion z-tests, Pearson chi-square tests, Fisher's exact test
 sample-ratio mismatch (SRM) checks, and multiple confidence interval formulations.
 """
 
-from dataclasses import dataclass
 import math
-from typing import Tuple, Dict, Any, Optional
-import numpy as np
+from dataclasses import dataclass
+from typing import Any
+
 from scipy import stats
 from statsmodels.stats.proportion import confint_proportions_2indep
 
@@ -16,13 +16,14 @@ from statsmodels.stats.proportion import confint_proportions_2indep
 @dataclass
 class ZTestResult:
     """Outcome of a two-proportion z-test."""
+
     z_stat: float
     p_value: float
     standard_error: float
     method: str
     alternative: str
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "z_stat": self.z_stat,
             "p_value": self.p_value,
@@ -35,12 +36,13 @@ class ZTestResult:
 @dataclass
 class ChiSquareResult:
     """Outcome of a 2x2 contingency Chi-Square test."""
+
     chi2_stat: float
     p_value: float
     dof: int
     correction: bool
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "chi2_stat": self.chi2_stat,
             "p_value": self.p_value,
@@ -55,11 +57,12 @@ class FisherResult:
     Outcome of Fisher's exact test.
     Odds ratio is explicitly defined as odds(treatment) / odds(control).
     """
+
     odds_ratio: float
     p_value: float
     alternative: str
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "odds_ratio": self.odds_ratio,
             "p_value": self.p_value,
@@ -70,6 +73,7 @@ class FisherResult:
 @dataclass
 class SRMResult:
     """Outcome of Sample Ratio Mismatch (SRM) evaluation."""
+
     chi2_stat: float
     p_value: float
     observed_control: int
@@ -80,7 +84,7 @@ class SRMResult:
     threshold_alpha: float
     interpretation: str
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "chi2_stat": self.chi2_stat,
             "p_value": self.p_value,
@@ -97,6 +101,7 @@ class SRMResult:
 @dataclass
 class ConfidenceIntervalResult:
     """Confidence interval for the difference between two proportions (Treatment - Control)."""
+
     lower: float
     upper: float
     lower_pp: float  # In percentage points
@@ -104,7 +109,7 @@ class ConfidenceIntervalResult:
     confidence_level: float
     method: str
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "lower": self.lower,
             "upper": self.upper,
@@ -164,7 +169,9 @@ def two_proportion_z_test(
         elif alternative == "smaller":
             p_val = float(stats.norm.cdf(z_stat))
         else:
-            raise ValueError(f"Unknown alternative '{alternative}'. Choose 'two-sided', 'larger', or 'smaller'.")
+            raise ValueError(
+                f"Unknown alternative '{alternative}'. Choose 'two-sided', 'larger', or 'smaller'."
+            )
 
     return ZTestResult(
         z_stat=float(z_stat),
@@ -226,7 +233,7 @@ def fishers_exact_test(
 def sample_ratio_mismatch_test(
     n_ctrl: int,
     n_treat: int,
-    expected_ratio: Tuple[float, float] = (0.5, 0.5),
+    expected_ratio: tuple[float, float] = (0.5, 0.5),
     alpha: float = 0.001,
 ) -> SRMResult:
     """
@@ -288,7 +295,7 @@ def confidence_interval_difference(
         - 'wald': Standard unpooled normal approximation
           CI = (p_t - p_c) +/- z_{alpha/2} * sqrt(p_t(1-p_t)/n_t + p_c(1-p_c)/n_c)
         - 'agresti_caffo': Adds 1 success and 1 failure to each group (+4 adjustment)
-        - 'score': Newcombe / Wilson score method without continuity correction (via statsmodels)
+        - 'score': Invert the two-proportion score test (via Statsmodels).
     """
     alpha = 1.0 - confidence_level
     p_c = conv_ctrl / n_ctrl
@@ -309,7 +316,9 @@ def confidence_interval_difference(
         p_c_adj = (conv_ctrl + 1) / n_c_adj
         p_t_adj = (conv_treat + 1) / n_t_adj
         diff_adj = p_t_adj - p_c_adj
-        se_adj = math.sqrt((p_c_adj * (1.0 - p_c_adj) / n_c_adj) + (p_t_adj * (1.0 - p_t_adj) / n_t_adj))
+        se_adj = math.sqrt(
+            (p_c_adj * (1.0 - p_c_adj) / n_c_adj) + (p_t_adj * (1.0 - p_t_adj) / n_t_adj)
+        )
         margin = z_crit * se_adj
         ci_lower = diff_adj - margin
         ci_upper = diff_adj + margin
@@ -323,7 +332,9 @@ def confidence_interval_difference(
             alpha=alpha,
         )
     else:
-        raise ValueError(f"Unsupported method '{method}'. Choose 'wald', 'agresti_caffo', or 'score'.")
+        raise ValueError(
+            f"Unsupported method '{method}'. Choose 'wald', 'agresti_caffo', or 'score'."
+        )
 
     return ConfidenceIntervalResult(
         lower=float(ci_lower),

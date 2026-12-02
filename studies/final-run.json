@@ -1,0 +1,150 @@
+{
+  "matrix": "studies/matrix.toml",
+  "matrix_sha256": "4945902f89596be67434b5426b477b503017325841d442dae0eb07063afdb969",
+  "lock_sha256": "d59a5271c35f8d0e66017e14fb5fb412fe1d7d4f2a00aac617e7759a5e3392d5",
+  "prior_pilot_matrix_sha256": "4945902f89596be67434b5426b477b503017325841d442dae0eb07063afdb969",
+  "stage": "final",
+  "stage_id": 2,
+  "seed": 20261202,
+  "alpha": 0.05,
+  "analysis": {
+    "rng": "PCG64",
+    "spawn_key": [
+      "stage_id",
+      "condition_id",
+      "replication_index"
+    ],
+    "paired_methods": true,
+    "aggregation": "successful replications per method within each condition",
+    "mean_mcse": "sample standard deviation divided by sqrt(completed)",
+    "probability_mc_interval": "95% Wilson",
+    "nonlinear_mcse": "delta method where defined",
+    "metrics": {
+      "reliability": [
+        "reject",
+        "bias",
+        "rmse",
+        "empirical_sd",
+        "coverage",
+        "width"
+      ],
+      "variance": [
+        "reject",
+        "bias",
+        "rmse",
+        "empirical_sd",
+        "coverage",
+        "width",
+        "variance_reduction",
+        "equivalent_sample_size_reduction"
+      ],
+      "sequential": [
+        "reject",
+        "stopping_n",
+        "stop_look_<look>"
+      ],
+      "multiple": [
+        "fwer",
+        "fdr",
+        "power",
+        "discoveries"
+      ],
+      "causal": [
+        "reject",
+        "bias",
+        "rmse",
+        "empirical_sd",
+        "coverage",
+        "width",
+        "ess_control",
+        "ess_treatment",
+        "max_weight",
+        "min_overlap"
+      ]
+    }
+  },
+  "counts": {
+    "conditions": 42,
+    "primary": 29,
+    "stress": 13,
+    "replications": 355000,
+    "method_evaluations": 1030000
+  },
+  "method_configurations": {
+    "reliability": {
+      "methods": [
+        "welch"
+      ]
+    },
+    "variance": {
+      "methods": [
+        "welch",
+        "cuped",
+        "interacted_ols"
+      ],
+      "distribution": "normal",
+      "allocation": 0.5
+    },
+    "sequential": {
+      "methods": [
+        "fixed",
+        "naive",
+        "bonferroni_looks"
+      ]
+    },
+    "multiple": {
+      "methods": [
+        "unadjusted",
+        "bonferroni",
+        "fdr_bh"
+      ],
+      "m": 20
+    },
+    "causal": {
+      "methods": [
+        "naive",
+        "outcome_regression",
+        "ipw",
+        "aipw"
+      ],
+      "propensity_quadratic": true,
+      "outcome_quadratic": true,
+      "effect": 0.5,
+      "confounding": 1
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1",
+    "cpu": "Intel Core i5-12500H",
+    "physical_cores": 12,
+    "logical_cpus": 16,
+    "available_cpus": 16,
+    "ram_bytes": 16876888064,
+    "available_ram_at_preflight_bytes": 3859005440,
+    "workers": 6,
+    "openblas_num_threads": 1,
+    "bootstrap_batch_cap": 32,
+    "versions": {
+      "numpy": "2.2.6",
+      "scipy": "1.16.2",
+      "statsmodels": "0.15.0",
+      "pandas": "2.3.2",
+      "matplotlib": "3.10.6",
+      "psutil": "7.2.2",
+      "pytest": "9.1.1",
+      "ruff": "0.17.6"
+    }
+  },
+  "failure_rules": [
+    "Each processed dataset counts once, including any statistical method failures.",
+    "Invalid calculations and singular fits are recorded per method with a reason and row index.",
+    "A failure in the shared causal fit is recorded for all four method calls.",
+    "A fitted propensity at or beyond 1e-12 from either boundary fails the shared fit.",
+    "The fitted logistic Newton step must have infinity norm at most 1e-7.",
+    "Weights use fitted probabilities directly. No clipping, trimming, or estimand change.",
+    "Marginal summaries use method-valid rows. Paired summaries use the joint valid rows.",
+    "An unexpected execution error is logged independently of statistical failures.",
+    "One coordinator at a time. Completed conditions are reused after checksum and execution fingerprint verification. An incomplete condition restarts at the same seed coordinates."
+  ]
+}

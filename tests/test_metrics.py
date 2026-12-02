@@ -2,17 +2,19 @@
 Unit tests for src.metrics module.
 """
 
-import pytest
 import math
+
 import pandas as pd
+import pytest
+
 from src.metrics import (
-    compute_conversion_rate,
+    calculate_experiment_metrics,
     compute_absolute_lift,
+    compute_conversion_rate,
+    compute_pooled_standard_error,
     compute_relative_lift,
     compute_standard_error,
     compute_unpooled_standard_error,
-    compute_pooled_standard_error,
-    calculate_experiment_metrics,
 )
 
 
@@ -58,7 +60,9 @@ def test_compute_relative_lift():
 
 
 def test_compute_relative_lift_zero_baseline_raises():
-    with pytest.raises(ZeroDivisionError, match="Cannot compute relative lift against a 0.0 baseline"):
+    with pytest.raises(
+        ZeroDivisionError, match="Cannot compute relative lift against a 0.0 baseline"
+    ):
         compute_relative_lift(0.05, 0.0)
 
 
@@ -85,9 +89,13 @@ def test_compute_pooled_and_unpooled_se():
 
 
 def test_calculate_experiment_metrics_empty_group_raises():
-    df_empty_ctrl = pd.DataFrame({
-        "group": ["treatment", "treatment"],
-        "converted": [1, 0],
-    })
-    with pytest.raises(ValueError, match="Both control and treatment groups must contain at least 1 record"):
+    df_empty_ctrl = pd.DataFrame(
+        {
+            "group": ["treatment", "treatment"],
+            "converted": [1, 0],
+        }
+    )
+    with pytest.raises(
+        ValueError, match="Both control and treatment groups must contain at least 1 record"
+    ):
         calculate_experiment_metrics(df_empty_ctrl)

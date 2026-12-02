@@ -11,6 +11,7 @@ ENV/
 build/
 dist/
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 
@@ -23,9 +24,15 @@ htmlcov/
 data/raw/*.csv
 
 # Generated local artifacts (recreated by pipeline)
-data/processed/*.csv
+data/processed/
 data/*.db
 data/*.sqlite3
 
 # Logs
 *.log
+
+# Private development instructions and generated simulation runs
+AGENTS.md
+AGENTS.override.md
+reports/runs/
+private/

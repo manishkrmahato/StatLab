@@ -97,11 +97,26 @@ Key limitations:
 
 ## Reproducibility
 
-From the repository root, install `requirements.txt`, then run:
+Install the locked environment and run the checks from the repository root.
 
 ```bash
-python -m pytest -v
-python -m src.run_pipeline
+uv sync --locked
+uv run --locked python -m pytest -v
+uv run --locked python -X utf8 -m src.run_pipeline
 ```
 
 The pipeline regenerates the cleaned cohort, SQLite database, and report figures from the raw CSVs. The included test suite checks core calculations, data cleaning, Bayesian calculations, power analysis, and SQL/Python reconciliation. Passing tests validate tested code paths; they do not by themselves prove the causal assumptions are satisfied.
+
+## Milestone 1 verification
+
+Both raw files matched the recorded SHA-256 hashes. A fresh pipeline run reproduced the historical summary and regenerated all six figures. A SQLite window query independently rebuilt the matched cohort from raw events and matched both arm counts and conversions. The original suite passed all 36 tests on the verified inputs.
+
+| Component | Audit outcome |
+|---|---|
+| Ingestion and cleaning | The checksum loader, routing audit, and four documented visitor rules are reusable. Cohort choice can introduce selection bias. |
+| SQLite | The schema, quality audit, cohort metrics, SRM, temporal summaries, and country aggregations remain useful. Exact cohort checks now exercise the raw window query with both historical and synthetic inputs. |
+| Frequentist analysis | The pooled Z-test and the historical large-sample Wald and score intervals reproduce. The score method inverts a two-proportion score test. |
+| Planning and Bayesian analysis | The equal-arm MDE was 0.3383 pp at 80% power under the baseline normal approximation. The Beta(1,1) analysis reproduced a 9.53% posterior probability of higher treatment conversion, conditional on the fitted model and cohort. |
+| Sensitivity and reporting | The four cohort estimates ranged from −0.1877 to −0.1380 pp. Time and country comparisons remain exploratory. The notebooks retain aggregate outputs, and the EDA notebook omits raw examples and individual identifiers. |
+
+The assignment log and dataset redistribution rights remain unverified. The analysis report and its figures remain a record of the historical case study.

@@ -3,14 +3,14 @@ Unit and regression tests for src.power_analysis module.
 Verifies two-sided rejection regions, agreement with statsmodels, and monotonicity.
 """
 
-import pytest
 import math
-import numpy as np
+
+import pytest
 from statsmodels.stats.power import NormalIndPower
 
 from src.power_analysis import (
-    calculate_sample_size_per_group,
     calculate_mde,
+    calculate_sample_size_per_group,
     calculate_statistical_power,
     generate_power_curve,
 )
@@ -76,8 +76,12 @@ def test_two_sided_vs_one_sided_power():
     sample_size = 50000
     effect = 0.003  # +0.3 pp
 
-    pwr_two = calculate_statistical_power(baseline_cr, effect, sample_size, alpha=0.05, alternative="two-sided")
-    pwr_one = calculate_statistical_power(baseline_cr, effect, sample_size, alpha=0.05, alternative="one-sided")
+    pwr_two = calculate_statistical_power(
+        baseline_cr, effect, sample_size, alpha=0.05, alternative="two-sided"
+    )
+    pwr_one = calculate_statistical_power(
+        baseline_cr, effect, sample_size, alpha=0.05, alternative="one-sided"
+    )
 
     assert pwr_one > pwr_two
     assert pwr_two > 0.05
@@ -101,7 +105,9 @@ def test_calculate_sample_size_and_mde_consistency():
     baseline_cr = 0.12
     sample_size = 145274
 
-    mde_res = calculate_mde(baseline_cr=baseline_cr, sample_size_per_group=sample_size, alpha=0.05, power=0.80)
+    mde_res = calculate_mde(
+        baseline_cr=baseline_cr, sample_size_per_group=sample_size, alpha=0.05, power=0.80
+    )
 
     # Re-calculate required sample size using the calculated MDE
     n_required = calculate_sample_size_per_group(
@@ -134,4 +140,6 @@ def test_invalid_parameters_raise():
         calculate_mde(baseline_cr=0.10, sample_size_per_group=0)
 
     with pytest.raises(ValueError):
-        calculate_statistical_power(baseline_cr=0.10, effect_absolute=0.01, sample_size_per_group=100, alternative="invalid")
+        calculate_statistical_power(
+            baseline_cr=0.10, effect_absolute=0.01, sample_size_per_group=100, alternative="invalid"
+        )

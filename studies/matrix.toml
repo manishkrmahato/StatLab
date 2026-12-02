@@ -1,0 +1,458 @@
+# Sample sizes are total unless explicitly labeled per arm.
+# Condition IDs and stage IDs are part of the reproducible seed policy.
+seed = 20261202
+alpha = 0.05
+
+[analysis]
+rng = "PCG64"
+spawn_key = ["stage_id", "condition_id", "replication_index"]
+paired_methods = true
+aggregation = "successful replications per method within each condition"
+mean_mcse = "sample standard deviation divided by sqrt(completed)"
+probability_mc_interval = "95% Wilson"
+nonlinear_mcse = "delta method where defined"
+
+[analysis.metrics]
+reliability = ["reject", "bias", "rmse", "empirical_sd", "coverage", "width"]
+variance = ["reject", "bias", "rmse", "empirical_sd", "coverage", "width", "variance_reduction", "equivalent_sample_size_reduction"]
+sequential = ["reject", "stopping_n", "stop_look_<look>"]
+multiple = ["fwer", "fdr", "power", "discoveries"]
+causal = ["reject", "bias", "rmse", "empirical_sd", "coverage", "width", "ess_control", "ess_treatment", "max_weight", "min_overlap"]
+
+[stage.smoke]
+id = 0
+replications = 2
+
+[stage.pilot]
+id = 1
+replications = 400
+
+[stage.final]
+id = 2
+
+[module.reliability]
+methods = ["welch"]
+
+[module.variance]
+methods = ["welch","cuped","interacted_ols"]
+distribution = "normal"
+allocation = 0.5
+
+[module.sequential]
+methods = ["fixed","naive","bonferroni_looks"]
+
+[module.multiple]
+methods = ["unadjusted","bonferroni","fdr_bh"]
+m = 20
+
+[module.causal]
+methods = ["naive","outcome_regression","ipw","aipw"]
+propensity_quadratic = true
+outcome_quadratic = true
+effect = 0.5
+confounding = 1
+
+[[condition]]
+id = 1
+module = "reliability"
+name = "normal-80-0"
+final_replications = 10000
+n = 80
+effect = 0
+distribution = "normal"
+methods = ["welch","known_normal_z"]
+
+[[condition]]
+id = 2
+module = "reliability"
+name = "normal-80-0.35"
+final_replications = 10000
+n = 80
+effect = 0.35
+distribution = "normal"
+methods = ["welch","known_normal_z"]
+
+[[condition]]
+id = 3
+module = "reliability"
+name = "normal-400-0"
+final_replications = 10000
+n = 400
+effect = 0
+distribution = "normal"
+methods = ["welch","known_normal_z"]
+
+[[condition]]
+id = 4
+module = "reliability"
+name = "normal-400-0.35"
+final_replications = 10000
+n = 400
+effect = 0.35
+distribution = "normal"
+methods = ["welch","known_normal_z"]
+
+[[condition]]
+id = 5
+module = "reliability"
+name = "unequal-normal-0"
+final_replications = 10000
+n = 120
+effect = 0
+distribution = "normal"
+allocation = 0.3
+treatment_sd = 1.75
+methods = ["welch","known_normal_z"]
+
+[[condition]]
+id = 6
+module = "reliability"
+name = "skewed-0"
+final_replications = 5000
+n = 80
+effect = 0
+distribution = "skewed"
+allocation = 0.3
+methods = ["welch","percentile_bootstrap"]
+bootstrap_draws = 399
+
+[[condition]]
+id = 7
+module = "reliability"
+name = "heavy-tailed-0"
+final_replications = 5000
+n = 400
+effect = 0
+distribution = "heavy_tailed"
+allocation = 0.3
+
+[[condition]]
+id = 8
+module = "reliability"
+name = "unequal-normal-0.35"
+final_replications = 10000
+n = 120
+effect = 0.35
+distribution = "normal"
+allocation = 0.3
+treatment_sd = 1.75
+methods = ["welch","known_normal_z"]
+
+[[condition]]
+id = 9
+module = "reliability"
+name = "skewed-0.35"
+final_replications = 5000
+n = 80
+effect = 0.35
+distribution = "skewed"
+allocation = 0.3
+methods = ["welch","percentile_bootstrap"]
+bootstrap_draws = 399
+
+[[condition]]
+id = 10
+module = "reliability"
+name = "heavy-tailed-0.35"
+final_replications = 5000
+n = 400
+effect = 0.35
+distribution = "heavy_tailed"
+allocation = 0.3
+
+[[condition]]
+id = 11
+module = "reliability"
+name = "binary-1600-0"
+final_replications = 10000
+n = 1600
+baseline = 0.12
+effect = 0
+distribution = "binary"
+allocation = 0.4
+methods = ["pooled_z","fisher"]
+
+[[condition]]
+id = 12
+module = "reliability"
+name = "binary-1600-0.03"
+final_replications = 10000
+n = 1600
+baseline = 0.12
+effect = 0.03
+distribution = "binary"
+allocation = 0.4
+methods = ["pooled_z","fisher"]
+
+[[condition]]
+id = 13
+module = "reliability"
+name = "binary-100-0"
+final_replications = 5000
+n = 100
+baseline = 0.02
+effect = 0
+distribution = "binary"
+allocation = 0.4
+methods = ["pooled_z","fisher"]
+
+[[condition]]
+id = 14
+module = "reliability"
+name = "binary-100-0.05"
+final_replications = 5000
+n = 100
+baseline = 0.02
+effect = 0.05
+distribution = "binary"
+allocation = 0.4
+methods = ["pooled_z","fisher"]
+
+[[condition]]
+id = 15
+module = "reliability"
+name = "binary-600-0"
+final_replications = 5000
+n = 600
+baseline = 0.02
+effect = 0
+distribution = "binary"
+allocation = 0.4
+methods = ["pooled_z","fisher"]
+
+[[condition]]
+id = 16
+module = "reliability"
+name = "binary-600-0.05"
+final_replications = 5000
+n = 600
+baseline = 0.02
+effect = 0.05
+distribution = "binary"
+allocation = 0.4
+methods = ["pooled_z","fisher"]
+
+[[condition]]
+id = 17
+module = "variance"
+name = "ideal-0"
+final_replications = 10000
+n = 200
+rho = 0
+effect = 0.25
+
+[[condition]]
+id = 18
+module = "variance"
+name = "ideal-0.3"
+final_replications = 10000
+n = 200
+rho = 0.3
+effect = 0.25
+
+[[condition]]
+id = 19
+module = "variance"
+name = "ideal-0.5"
+final_replications = 10000
+n = 200
+rho = 0.5
+effect = 0.25
+
+[[condition]]
+id = 20
+module = "variance"
+name = "ideal-0.7"
+final_replications = 10000
+n = 200
+rho = 0.7
+effect = 0.25
+
+[[condition]]
+id = 21
+module = "variance"
+name = "ideal-0.9"
+final_replications = 10000
+n = 200
+rho = 0.9
+effect = 0.25
+
+[[condition]]
+id = 22
+module = "variance"
+name = "ideal-null"
+final_replications = 10000
+n = 200
+rho = 0.7
+effect = 0
+
+[[condition]]
+id = 23
+module = "variance"
+name = "skewed-larger"
+final_replications = 5000
+n = 800
+rho = 0.7
+effect = 0.15
+allocation = 0.3
+distribution = "skewed"
+
+[[condition]]
+id = 24
+module = "variance"
+name = "heterogeneous-nonlinear"
+final_replications = 5000
+n = 200
+rho = 0.7
+effect = 0.25
+allocation = 0.25
+curvature = 0.4
+slope_shift = 0.7
+
+[[condition]]
+id = 25
+module = "sequential"
+name = "looks-4-0"
+final_replications = 10000
+effect = 0
+looks_per_arm = [50,100,150,200]
+
+[[condition]]
+id = 26
+module = "sequential"
+name = "looks-4-0.3"
+final_replications = 10000
+effect = 0.3
+looks_per_arm = [50,100,150,200]
+
+[[condition]]
+id = 27
+module = "sequential"
+name = "looks-10-0"
+final_replications = 5000
+effect = 0
+looks_per_arm = [20,40,60,80,100,120,140,160,180,200]
+
+[[condition]]
+id = 28
+module = "sequential"
+name = "looks-10-0.3"
+final_replications = 5000
+effect = 0.3
+looks_per_arm = [20,40,60,80,100,120,140,160,180,200]
+
+[[condition]]
+id = 29
+module = "multiple"
+name = "family-0-0"
+final_replications = 10000
+rho = 0
+alternatives = 0
+effect = 0
+
+[[condition]]
+id = 30
+module = "multiple"
+name = "family-0-5"
+final_replications = 10000
+rho = 0
+alternatives = 5
+effect = 2.5
+
+[[condition]]
+id = 31
+module = "multiple"
+name = "family-0.4-0"
+final_replications = 10000
+rho = 0.4
+alternatives = 0
+effect = 0
+
+[[condition]]
+id = 32
+module = "multiple"
+name = "family-0.4-5"
+final_replications = 10000
+rho = 0.4
+alternatives = 5
+effect = 2.5
+
+[[condition]]
+id = 33
+module = "causal"
+name = "randomized"
+final_replications = 10000
+n = 600
+confounding = 0
+
+[[condition]]
+id = 34
+module = "causal"
+name = "both-correct-600"
+final_replications = 10000
+n = 600
+
+[[condition]]
+id = 35
+module = "causal"
+name = "propensity-only-600"
+final_replications = 10000
+n = 600
+outcome_quadratic = false
+
+[[condition]]
+id = 36
+module = "causal"
+name = "outcome-only-600"
+final_replications = 10000
+n = 600
+propensity_quadratic = false
+
+[[condition]]
+id = 37
+module = "causal"
+name = "both-misspecified-600"
+final_replications = 10000
+n = 600
+propensity_quadratic = false
+outcome_quadratic = false
+
+[[condition]]
+id = 38
+module = "causal"
+name = "both-correct-2400"
+final_replications = 10000
+n = 2400
+
+[[condition]]
+id = 39
+module = "causal"
+name = "propensity-only-2400"
+final_replications = 10000
+n = 2400
+outcome_quadratic = false
+
+[[condition]]
+id = 40
+module = "causal"
+name = "outcome-only-2400"
+final_replications = 10000
+n = 2400
+propensity_quadratic = false
+
+[[condition]]
+id = 41
+module = "causal"
+name = "both-misspecified-2400"
+final_replications = 10000
+n = 2400
+propensity_quadratic = false
+outcome_quadratic = false
+
+[[condition]]
+id = 42
+module = "causal"
+name = "limited-overlap"
+final_replications = 5000
+n = 600
+confounding = 2.5

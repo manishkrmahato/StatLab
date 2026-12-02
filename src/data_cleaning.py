@@ -7,7 +7,8 @@ alongside comprehensive sensitivity analysis.
 """
 
 from dataclasses import dataclass
-from typing import Dict, Any, Tuple, Set
+from typing import Any
+
 import pandas as pd
 from statsmodels.stats.proportion import proportions_ztest
 
@@ -15,6 +16,7 @@ from statsmodels.stats.proportion import proportions_ztest
 @dataclass
 class QualityAuditReport:
     """Comprehensive report detailing raw data structure and anomalies."""
+
     total_raw_records: int
     unique_visitors: int
     single_visit_visitors: int
@@ -29,7 +31,7 @@ class QualityAuditReport:
     end_timestamp: str
     duration_days: float
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "total_raw_records": self.total_raw_records,
             "unique_visitors": self.unique_visitors,
@@ -111,9 +113,8 @@ def clean_matched_filter_cohort(df: pd.DataFrame) -> pd.DataFrame:
     valid_df = valid_df[valid_df["converted"].isin([0, 1])].copy()
 
     is_mismatch = (
-        ((valid_df["group"] == "treatment") & (valid_df["landing_page"] == "old_page")) |
-        ((valid_df["group"] == "control") & (valid_df["landing_page"] == "new_page"))
-    )
+        (valid_df["group"] == "treatment") & (valid_df["landing_page"] == "old_page")
+    ) | ((valid_df["group"] == "control") & (valid_df["landing_page"] == "new_page"))
     filtered = valid_df[~is_mismatch].copy()
     filtered["timestamp"] = pd.to_datetime(filtered["timestamp"])
     filtered = filtered.sort_values(by="timestamp", ascending=True)
@@ -133,9 +134,8 @@ def clean_unambiguous_cohort(df: pd.DataFrame) -> pd.DataFrame:
     valid_df = valid_df[valid_df["converted"].isin([0, 1])].copy()
 
     is_mismatch = (
-        ((valid_df["group"] == "treatment") & (valid_df["landing_page"] == "old_page")) |
-        ((valid_df["group"] == "control") & (valid_df["landing_page"] == "new_page"))
-    )
+        (valid_df["group"] == "treatment") & (valid_df["landing_page"] == "old_page")
+    ) | ((valid_df["group"] == "control") & (valid_df["landing_page"] == "new_page"))
     mismatched_users = set(valid_df.loc[is_mismatch, "user_id"])
 
     df_clean = valid_df[~valid_df["user_id"].isin(mismatched_users)].copy()
@@ -160,13 +160,17 @@ def clean_first_touch_itt_cohort(df: pd.DataFrame) -> pd.DataFrame:
     df_sorted["timestamp"] = pd.to_datetime(df_sorted["timestamp"])
     df_sorted = df_sorted.sort_values(by="timestamp", ascending=True)
 
-    itt_df = df_sorted.groupby("user_id").agg(
-        timestamp=("timestamp", "first"),
-        group=("group", "first"),
-        landing_page=("landing_page", "first"),
-        converted=("converted", "max"),
-        total_sessions=("group", "count"),
-    ).reset_index()
+    itt_df = (
+        df_sorted.groupby("user_id")
+        .agg(
+            timestamp=("timestamp", "first"),
+            group=("group", "first"),
+            landing_page=("landing_page", "first"),
+            converted=("converted", "max"),
+            total_sessions=("group", "count"),
+        )
+        .reset_index()
+    )
     return itt_df
 
 
@@ -184,21 +188,24 @@ def clean_as_treated_cohort(df: pd.DataFrame) -> pd.DataFrame:
     df_sorted["timestamp"] = pd.to_datetime(df_sorted["timestamp"])
     df_sorted = df_sorted.sort_values(by="timestamp", ascending=True)
 
-    as_treated = df_sorted.groupby("user_id").agg(
-        timestamp=("timestamp", "first"),
-        landing_page=("landing_page", "first"),
-        converted=("converted", "max"),
-        total_sessions=("group", "count"),
-    ).reset_index()
+    as_treated = (
+        df_sorted.groupby("user_id")
+        .agg(
+            timestamp=("timestamp", "first"),
+            landing_page=("landing_page", "first"),
+            converted=("converted", "max"),
+            total_sessions=("group", "count"),
+        )
+        .reset_index()
+    )
 
-    as_treated["group"] = as_treated["landing_page"].map({
-        "old_page": "control",
-        "new_page": "treatment"
-    })
+    as_treated["group"] = as_treated["landing_page"].map(
+        {"old_page": "control", "new_page": "treatment"}
+    )
     return as_treated
 
 
-def clean_experiment_data(df: pd.DataFrame) -> Tuple[pd.DataFrame, QualityAuditReport]:
+def clean_experiment_data(df: pd.DataFrame) -> tuple[pd.DataFrame, QualityAuditReport]:
     """
     Default project cleaner: produces the standard benchmark cohort (Rule B),
     while validating and attaching the comprehensive audit report.
@@ -239,22 +246,26 @@ def run_sensitivity_analysis(df: pd.DataFrame) -> pd.DataFrame:
             rel_lift = (diff / cr_ctrl) * 100.0
 
         if n_ctrl > 0 and n_treat > 0:
-            z_stat, p_val = proportions_ztest([x_treat, x_ctrl], [n_treat, n_ctrl], alternative="two-sided")
+            z_stat, p_val = proportions_ztest(
+                [x_treat, x_ctrl], [n_treat, n_ctrl], alternative="two-sided"
+            )
         else:
             z_stat, p_val = 0.0, 1.0
 
-        records.append({
-            "Specification": name,
-            "N_Control": n_ctrl,
-            "N_Treatment": n_treat,
-            "Total_Users": n_ctrl + n_treat,
-            "CR_Control_Pct": round(cr_ctrl * 100.0, 4),
-            "CR_Treatment_Pct": round(cr_treat * 100.0, 4),
-            "Diff_Percentage_Points": round(diff * 100.0, 4),
-            "Relative_Lift_Pct": round(rel_lift, 4),
-            "Z_Statistic": round(float(z_stat), 4),
-            "P_Value": round(float(p_val), 4),
-            "Statistically_Significant_05": p_val < 0.05,
-        })
+        records.append(
+            {
+                "Specification": name,
+                "N_Control": n_ctrl,
+                "N_Treatment": n_treat,
+                "Total_Users": n_ctrl + n_treat,
+                "CR_Control_Pct": round(cr_ctrl * 100.0, 4),
+                "CR_Treatment_Pct": round(cr_treat * 100.0, 4),
+                "Diff_Percentage_Points": round(diff * 100.0, 4),
+                "Relative_Lift_Pct": round(rel_lift, 4),
+                "Z_Statistic": round(float(z_stat), 4),
+                "P_Value": round(float(p_val), 4),
+                "Statistically_Significant_05": p_val < 0.05,
+            }
+        )
 
     return pd.DataFrame(records)

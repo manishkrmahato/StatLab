@@ -4,14 +4,15 @@ Verifies detection of conflicting assignments, multi-session visitors,
 and consistency across sensitivity specifications.
 """
 
-import pytest
 import pandas as pd
+import pytest
+
 from src.data_cleaning import (
     audit_raw_data,
+    clean_as_treated_cohort,
+    clean_first_touch_itt_cohort,
     clean_matched_filter_cohort,
     clean_unambiguous_cohort,
-    clean_first_touch_itt_cohort,
-    clean_as_treated_cohort,
     run_sensitivity_analysis,
 )
 
@@ -26,40 +27,42 @@ def sample_audit_data():
     - User 4: Same group (treatment), but saw conflicting landing pages (old then new)
     - User 5: User with 2 clean sessions (treatment/new_page)
     """
-    return pd.DataFrame({
-        "user_id": [1, 2, 3, 3, 4, 4, 5, 5],
-        "timestamp": [
-            "2017-01-01 10:00:00",
-            "2017-01-01 11:00:00",
-            "2017-01-01 12:00:00",
-            "2017-01-01 13:00:00",
-            "2017-01-01 14:00:00",
-            "2017-01-01 15:00:00",
-            "2017-01-01 16:00:00",
-            "2017-01-01 17:00:00",
-        ],
-        "group": [
-            "control",    # 1
-            "treatment",  # 2
-            "control",    # 3 visit 1
-            "treatment",  # 3 visit 2 (conflicting group!)
-            "treatment",  # 4 visit 1
-            "treatment",  # 4 visit 2 (conflicting page!)
-            "treatment",  # 5 visit 1
-            "treatment",  # 5 visit 2
-        ],
-        "landing_page": [
-            "old_page",  # 1
-            "new_page",  # 2
-            "old_page",  # 3 visit 1 (matched)
-            "old_page",  # 3 visit 2 (mismatch!)
-            "old_page",  # 4 visit 1 (mismatch!)
-            "new_page",  # 4 visit 2 (matched)
-            "new_page",  # 5 visit 1 (matched)
-            "new_page",  # 5 visit 2 (matched)
-        ],
-        "converted": [0, 1, 0, 1, 0, 0, 0, 1],
-    })
+    return pd.DataFrame(
+        {
+            "user_id": [1, 2, 3, 3, 4, 4, 5, 5],
+            "timestamp": [
+                "2017-01-01 10:00:00",
+                "2017-01-01 11:00:00",
+                "2017-01-01 12:00:00",
+                "2017-01-01 13:00:00",
+                "2017-01-01 14:00:00",
+                "2017-01-01 15:00:00",
+                "2017-01-01 16:00:00",
+                "2017-01-01 17:00:00",
+            ],
+            "group": [
+                "control",  # 1
+                "treatment",  # 2
+                "control",  # 3 visit 1
+                "treatment",  # 3 visit 2 (conflicting group!)
+                "treatment",  # 4 visit 1
+                "treatment",  # 4 visit 2 (conflicting page!)
+                "treatment",  # 5 visit 1
+                "treatment",  # 5 visit 2
+            ],
+            "landing_page": [
+                "old_page",  # 1
+                "new_page",  # 2
+                "old_page",  # 3 visit 1 (matched)
+                "old_page",  # 3 visit 2 (mismatch!)
+                "old_page",  # 4 visit 1 (mismatch!)
+                "new_page",  # 4 visit 2 (matched)
+                "new_page",  # 5 visit 1 (matched)
+                "new_page",  # 5 visit 2 (matched)
+            ],
+            "converted": [0, 1, 0, 1, 0, 0, 0, 1],
+        }
+    )
 
 
 def test_audit_raw_data_classifications(sample_audit_data):
@@ -68,10 +71,10 @@ def test_audit_raw_data_classifications(sample_audit_data):
     assert report.total_raw_records == 8
     assert report.unique_visitors == 5
     assert report.single_visit_visitors == 2  # users 1 and 2
-    assert report.multi_visit_visitors == 3   # users 3, 4, 5
+    assert report.multi_visit_visitors == 3  # users 3, 4, 5
     assert report.conflicting_group_visitors == 1  # user 3
-    assert report.conflicting_page_visitors == 1   # user 4
-    assert report.total_mismatch_rows == 2         # user 3 row 2, user 4 row 1
+    assert report.conflicting_page_visitors == 1  # user 4
+    assert report.total_mismatch_rows == 2  # user 3 row 2, user 4 row 1
 
 
 def test_cohort_cleaning_rules(sample_audit_data):
@@ -106,13 +109,15 @@ def test_run_sensitivity_analysis_structure(sample_audit_data):
 
 def test_missing_and_invalid_outcomes():
     """Verify that null and out-of-bounds outcomes are flagged and dropped."""
-    df_invalid = pd.DataFrame({
-        "user_id": [10, 11, 12, 13],
-        "timestamp": ["2017-01-01 10:00:00"] * 4,
-        "group": ["control", "treatment", "control", "treatment"],
-        "landing_page": ["old_page", "new_page", "old_page", "new_page"],
-        "converted": [0, 1, None, 2],  # User 12 is None, User 13 is invalid 2
-    })
+    df_invalid = pd.DataFrame(
+        {
+            "user_id": [10, 11, 12, 13],
+            "timestamp": ["2017-01-01 10:00:00"] * 4,
+            "group": ["control", "treatment", "control", "treatment"],
+            "landing_page": ["old_page", "new_page", "old_page", "new_page"],
+            "converted": [0, 1, None, 2],  # User 12 is None, User 13 is invalid 2
+        }
+    )
 
     rep = audit_raw_data(df_invalid)
     assert rep.invalid_conversion_rows == 2
@@ -133,18 +138,20 @@ def test_missing_and_invalid_outcomes():
 
 def test_deterministic_aggregation_and_as_treated():
     """Verify deterministic conversion aggregation (max) and as-treated assignment."""
-    df_sessions = pd.DataFrame({
-        "user_id": [20, 20, 21, 21],
-        "timestamp": [
-            "2017-01-01 10:00:00",
-            "2017-01-01 12:00:00",
-            "2017-01-01 11:00:00",
-            "2017-01-01 13:00:00",
-        ],
-        "group": ["control", "treatment", "treatment", "treatment"],
-        "landing_page": ["old_page", "new_page", "new_page", "old_page"],
-        "converted": [0, 1, 0, 0],
-    })
+    df_sessions = pd.DataFrame(
+        {
+            "user_id": [20, 20, 21, 21],
+            "timestamp": [
+                "2017-01-01 10:00:00",
+                "2017-01-01 12:00:00",
+                "2017-01-01 11:00:00",
+                "2017-01-01 13:00:00",
+            ],
+            "group": ["control", "treatment", "treatment", "treatment"],
+            "landing_page": ["old_page", "new_page", "new_page", "old_page"],
+            "converted": [0, 1, 0, 0],
+        }
+    )
 
     # In First-Touch ITT:
     # User 20: first group is control; max(converted) is 1
@@ -169,6 +176,7 @@ def test_deterministic_aggregation_and_as_treated():
 def test_full_dataset_reconciliation_and_exclusion_counts():
     """Regression test against the full actual raw dataset if present."""
     import os
+
     raw_path = "data/raw/ab_data.csv"
     if not os.path.exists(raw_path):
         pytest.skip(f"Raw data file not found at {raw_path}")

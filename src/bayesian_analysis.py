@@ -6,14 +6,15 @@ Bayesian credible intervals, and decision-theoretic expected loss.
 """
 
 from dataclasses import dataclass
-from typing import Tuple, Dict, Any
+from typing import Any
+
 import numpy as np
-from scipy import stats
 
 
 @dataclass
 class BayesianABResult:
     """Outcome of Bayesian A/B test analysis."""
+
     prior_alpha_ctrl: float
     prior_beta_ctrl: float
     posterior_alpha_ctrl: float
@@ -32,7 +33,7 @@ class BayesianABResult:
     credible_interval_95_lower_pp: float  # Percentage points
     credible_interval_95_upper_pp: float
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "prior_alpha_ctrl": self.prior_alpha_ctrl,
             "prior_beta_ctrl": self.prior_beta_ctrl,
@@ -59,7 +60,7 @@ def beta_binomial_update(
     prior_beta: float,
     conversions: int,
     total: int,
-) -> Tuple[float, float]:
+) -> tuple[float, float]:
     """
     Computes exact posterior Beta parameters under Binomial likelihood:
     alpha_post = alpha_prior + conversions
@@ -86,7 +87,7 @@ def run_bayesian_ab_test(
     prior_beta_treat: float = 1.0,
     n_samples: int = 200000,
     seed: int = 42,
-) -> Tuple[BayesianABResult, np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[BayesianABResult, np.ndarray, np.ndarray, np.ndarray]:
     """
     Conducts Bayesian A/B testing via Beta-Binomial conjugate updating and Monte Carlo sampling.
 
@@ -94,7 +95,9 @@ def run_bayesian_ab_test(
         (BayesianABResult, samples_ctrl, samples_treat, samples_diff)
     """
     post_a_c, post_b_c = beta_binomial_update(prior_alpha_ctrl, prior_beta_ctrl, conv_ctrl, n_ctrl)
-    post_a_t, post_b_t = beta_binomial_update(prior_alpha_treat, prior_beta_treat, conv_treat, n_treat)
+    post_a_t, post_b_t = beta_binomial_update(
+        prior_alpha_treat, prior_beta_treat, conv_treat, n_treat
+    )
 
     post_mean_c = post_a_c / (post_a_c + post_b_c)
     post_mean_t = post_a_t / (post_a_t + post_b_t)

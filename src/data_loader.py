@@ -8,7 +8,7 @@ DataFrame loading for experiment and segment data.
 import hashlib
 import os
 import urllib.request
-from typing import Optional, Tuple
+
 import pandas as pd
 
 RAW_DATA_URLS = {
@@ -44,13 +44,18 @@ def download_file(url: str, target_path: str, timeout: int = 30) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(target_path)), exist_ok=True)
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ExperimentationDataDownloader/1.0"}
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ExperimentationDataDownloader/1.0"
+        },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as response, open(target_path, "wb") as out_file:
+    with (
+        urllib.request.urlopen(req, timeout=timeout) as response,
+        open(target_path, "wb") as out_file,
+    ):
         out_file.write(response.read())
 
 
-def ensure_data_downloaded(data_dir: str = "data/raw") -> Tuple[str, str]:
+def ensure_data_downloaded(data_dir: str = "data/raw") -> tuple[str, str]:
     """
     Ensures both ab_data.csv and countries.csv exist and pass checksum validation.
     Downloads them if missing or invalid.

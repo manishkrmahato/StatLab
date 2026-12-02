@@ -6,16 +6,17 @@ absolute difference, relative lift, and standard errors with robust handling
 of boundary conditions and edge cases.
 """
 
-from dataclasses import dataclass
 import math
-from typing import Dict, Any
-import numpy as np
+from dataclasses import dataclass
+from typing import Any
+
 import pandas as pd
 
 
 @dataclass
 class ExperimentMetrics:
     """Summary of core empirical metrics for an A/B test."""
+
     n_control: int
     conversions_control: int
     cr_control: float
@@ -31,7 +32,7 @@ class ExperimentMetrics:
     se_pooled: float
     p_pooled: float
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "n_control": self.n_control,
             "conversions_control": self.conversions_control,
@@ -97,7 +98,9 @@ def compute_relative_lift(cr_treatment: float, cr_control: float) -> float:
     if cr_control == 0.0:
         if cr_treatment == 0.0:
             return 0.0
-        raise ZeroDivisionError("Cannot compute relative lift against a 0.0 baseline conversion rate.")
+        raise ZeroDivisionError(
+            "Cannot compute relative lift against a 0.0 baseline conversion rate."
+        )
 
     return float(((cr_treatment - cr_control) / cr_control) * 100.0)
 
@@ -113,7 +116,9 @@ def compute_standard_error(cr: float, total: int) -> float:
     return float(math.sqrt(cr * (1.0 - cr) / total))
 
 
-def compute_unpooled_standard_error(cr_ctrl: float, n_ctrl: int, cr_treat: float, n_treat: int) -> float:
+def compute_unpooled_standard_error(
+    cr_ctrl: float, n_ctrl: int, cr_treat: float, n_treat: int
+) -> float:
     """
     Computes unpooled standard error for difference in two proportions:
     sqrt((p_c * (1 - p_c) / n_c) + (p_t * (1 - p_t) / n_t))
@@ -125,7 +130,9 @@ def compute_unpooled_standard_error(cr_ctrl: float, n_ctrl: int, cr_treat: float
     return float(math.sqrt(var_ctrl + var_treat))
 
 
-def compute_pooled_standard_error(conv_ctrl: int, n_ctrl: int, conv_treat: int, n_treat: int) -> float:
+def compute_pooled_standard_error(
+    conv_ctrl: int, n_ctrl: int, conv_treat: int, n_treat: int
+) -> float:
     """
     Computes pooled standard error under the null hypothesis (p_c == p_t):
     p_pool = (conv_c + conv_t) / (n_c + n_t)

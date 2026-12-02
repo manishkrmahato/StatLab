@@ -5,9 +5,10 @@ Implements mathematically rigorous power and sample size calculations for two-sa
 proportion tests under both two-sided and one-sided alternatives.
 """
 
-from dataclasses import dataclass
 import math
-from typing import List, Optional, Dict, Any
+from dataclasses import dataclass
+from typing import Any
+
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -16,6 +17,7 @@ from scipy import stats
 @dataclass
 class MDEResult:
     """Result of Minimum Detectable Effect computation."""
+
     baseline_cr: float
     sample_size_per_group: int
     alpha: float
@@ -24,7 +26,7 @@ class MDEResult:
     mde_absolute_pp: float  # In percentage points (e.g. 0.338 pp)
     mde_relative_pct: float  # (mde_absolute / baseline_cr) * 100 (e.g. 2.81%)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "baseline_cr": self.baseline_cr,
             "sample_size_per_group": self.sample_size_per_group,
@@ -209,8 +211,10 @@ def generate_power_curve(
         powers.append(pwr)
         abs_lifts.append(abs_lift * 100.0)
 
-    return pd.DataFrame({
-        "relative_lift_pct": rel_lifts,
-        "absolute_lift_pp": abs_lifts,
-        "power": powers,
-    })
+    return pd.DataFrame(
+        {
+            "relative_lift_pct": rel_lifts,
+            "absolute_lift_pp": abs_lifts,
+            "power": powers,
+        }
+    )

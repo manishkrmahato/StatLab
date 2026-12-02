@@ -7,9 +7,11 @@ and programmatic reconciliation between SQL-computed metrics and Python metrics.
 
 import os
 import sqlite3
-from typing import Dict, Any, List
+from typing import Any
+
 import pandas as pd
-from src.metrics import calculate_experiment_metrics, ExperimentMetrics
+
+from src.metrics import calculate_experiment_metrics
 
 
 def get_connection(db_path: str = "data/experiment.db") -> sqlite3.Connection:
@@ -48,17 +50,25 @@ def populate_database(
             raw_data = raw_df[["user_id", "timestamp", "group", "landing_page", "converted"]].copy()
             raw_data.rename(columns={"group": "group_name"}, inplace=True)
             raw_data["timestamp"] = raw_data["timestamp"].astype(str)
-            raw_data.to_sql("raw_events", conn, if_exists="append", index=False, chunksize=batch_size)
+            raw_data.to_sql(
+                "raw_events", conn, if_exists="append", index=False, chunksize=batch_size
+            )
 
         if clean_df is not None:
-            clean_data = clean_df[["user_id", "timestamp", "group", "landing_page", "converted"]].copy()
+            clean_data = clean_df[
+                ["user_id", "timestamp", "group", "landing_page", "converted"]
+            ].copy()
             clean_data.rename(columns={"group": "group_name"}, inplace=True)
             clean_data["timestamp"] = clean_data["timestamp"].astype(str)
-            clean_data.to_sql("clean_events", conn, if_exists="append", index=False, chunksize=batch_size)
+            clean_data.to_sql(
+                "clean_events", conn, if_exists="append", index=False, chunksize=batch_size
+            )
 
         if countries_df is not None:
             countries_data = countries_df[["user_id", "country"]].copy()
-            countries_data.to_sql("user_countries", conn, if_exists="append", index=False, chunksize=batch_size)
+            countries_data.to_sql(
+                "user_countries", conn, if_exists="append", index=False, chunksize=batch_size
+            )
 
 
 def execute_query(db_path: str, sql_query: str) -> pd.DataFrame:
@@ -77,7 +87,7 @@ def execute_query_from_file(db_path: str, file_path: str) -> pd.DataFrame:
 def reconcile_sql_and_python_metrics(
     db_path: str = "data/experiment.db",
     clean_df: pd.DataFrame = None,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Executes sql/03_experiment_metrics.sql and compares the output with
     Python-calculated ExperimentMetrics to confirm 100% numerical concordance.
@@ -95,14 +105,47 @@ def reconcile_sql_and_python_metrics(
     py_metrics = calculate_experiment_metrics(clean_df)
 
     reconciliation = {
-        "n_control": {"sql": int(sql_row["n_control"]), "py": py_metrics.n_control, "match": int(sql_row["n_control"]) == py_metrics.n_control},
-        "conv_control": {"sql": int(sql_row["conv_control"]), "py": py_metrics.conversions_control, "match": int(sql_row["conv_control"]) == py_metrics.conversions_control},
-        "cr_control": {"sql": float(sql_row["cr_control"]), "py": round(py_metrics.cr_control, 6), "match": abs(float(sql_row["cr_control"]) - py_metrics.cr_control) < 1e-5},
-        "n_treatment": {"sql": int(sql_row["n_treatment"]), "py": py_metrics.n_treatment, "match": int(sql_row["n_treatment"]) == py_metrics.n_treatment},
-        "conv_treatment": {"sql": int(sql_row["conv_treatment"]), "py": py_metrics.conversions_treatment, "match": int(sql_row["conv_treatment"]) == py_metrics.conversions_treatment},
-        "cr_treatment": {"sql": float(sql_row["cr_treatment"]), "py": round(py_metrics.cr_treatment, 6), "match": abs(float(sql_row["cr_treatment"]) - py_metrics.cr_treatment) < 1e-5},
-        "absolute_difference": {"sql": float(sql_row["absolute_difference"]), "py": round(py_metrics.absolute_difference, 6), "match": abs(float(sql_row["absolute_difference"]) - py_metrics.absolute_difference) < 1e-5},
-        "relative_lift_pct": {"sql": float(sql_row["relative_lift_pct"]), "py": round(py_metrics.relative_lift_pct, 4), "match": abs(float(sql_row["relative_lift_pct"]) - py_metrics.relative_lift_pct) < 1e-3},
+        "n_control": {
+            "sql": int(sql_row["n_control"]),
+            "py": py_metrics.n_control,
+            "match": int(sql_row["n_control"]) == py_metrics.n_control,
+        },
+        "conv_control": {
+            "sql": int(sql_row["conv_control"]),
+            "py": py_metrics.conversions_control,
+            "match": int(sql_row["conv_control"]) == py_metrics.conversions_control,
+        },
+        "cr_control": {
+            "sql": float(sql_row["cr_control"]),
+            "py": round(py_metrics.cr_control, 6),
+            "match": abs(float(sql_row["cr_control"]) - py_metrics.cr_control) < 1e-5,
+        },
+        "n_treatment": {
+            "sql": int(sql_row["n_treatment"]),
+            "py": py_metrics.n_treatment,
+            "match": int(sql_row["n_treatment"]) == py_metrics.n_treatment,
+        },
+        "conv_treatment": {
+            "sql": int(sql_row["conv_treatment"]),
+            "py": py_metrics.conversions_treatment,
+            "match": int(sql_row["conv_treatment"]) == py_metrics.conversions_treatment,
+        },
+        "cr_treatment": {
+            "sql": float(sql_row["cr_treatment"]),
+            "py": round(py_metrics.cr_treatment, 6),
+            "match": abs(float(sql_row["cr_treatment"]) - py_metrics.cr_treatment) < 1e-5,
+        },
+        "absolute_difference": {
+            "sql": float(sql_row["absolute_difference"]),
+            "py": round(py_metrics.absolute_difference, 6),
+            "match": abs(float(sql_row["absolute_difference"]) - py_metrics.absolute_difference)
+            < 1e-5,
+        },
+        "relative_lift_pct": {
+            "sql": float(sql_row["relative_lift_pct"]),
+            "py": round(py_metrics.relative_lift_pct, 4),
+            "match": abs(float(sql_row["relative_lift_pct"]) - py_metrics.relative_lift_pct) < 1e-3,
+        },
     }
 
     all_match = all(item["match"] for item in reconciliation.values())
