@@ -6,6 +6,7 @@ __pycache__/
 venv/
 ENV/
 .env
+.env.*
 
 # Build/test
 build/
@@ -21,12 +22,13 @@ htmlcov/
 .idea/
 
 # Source data are third-party; obtain from documented upstream source and verify terms before committing
-data/raw/*.csv
+/data/raw/
 
 # Generated local artifacts (recreated by pipeline)
 data/processed/
 data/*.db
-data/*.sqlite3
+data/*.db-*
+data/*.sqlite*
 
 # Logs
 *.log
@@ -36,3 +38,10 @@ AGENTS.md
 AGENTS.override.md
 reports/runs/
 private/
+*.bundle
+reports/manuscript/*.aux
+reports/manuscript/*.out
+reports/manuscript/*.toc
+reports/manuscript/*.fls
+reports/manuscript/*.fdb_latexmk
+reports/manuscript/*.synctex.gz

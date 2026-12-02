@@ -1,0 +1,547 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{placeins}
+\graphicspath{{reports/research/figures/}{../research/figures/}}
+\hypersetup{
+  pdftitle={Statistical Reliability, Variance Reduction and Causal Inference in Online Experiments},
+  pdfauthor={Manish Mahato},
+  pdfsubject={StatLab research report}
+}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{1em}
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{0.82}
+\renewcommand{\textfraction}{0.13}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+\title{Statistical Reliability, Variance Reduction and Causal Inference in Online Experiments}
+\author{Manish Mahato\\
+Department of Computer Science and Engineering\\
+National Institute of Technology Warangal}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report evaluates statistical procedures used in online experimentation with
+known ground truth. The study comprises 355{,}000 independent Monte Carlo
+replications across 42 conditions. Procedures evaluated on shared simulated data
+account for 1{,}030{,}000 method evaluations. Known-variance normal power closely
+matched analytical values, while a sparse binary design produced conservative
+tests and a skewed design produced percentile-bootstrap undercoverage. At
+pre-treatment correlation 0.9, CUPED reduced treatment-effect variance by
+80.88\%, close to the ideal 81\%. With ten scheduled looks, naive monitoring
+raised null rejection from 5.00\% to 19.34\%, while scheduled Bonferroni
+rejected 2.74\%. Augmented inverse probability weighting recovered the
+average treatment effect with low bias when either nuisance model was correctly
+specified. Joint misspecification produced substantial bias, and weak overlap
+degraded precision. A separate historical landing-page analysis illustrates
+how conflicting assignment and exposure records constrain causal interpretation.
+\end{abstract}
+
+\section{Introduction}
+An online experiment can give different answers when the same data are used for
+repeated decisions, when outcomes are rare, or when treatment assignment is
+associated with pre-treatment characteristics. These issues affect different
+targets. A well-calibrated test can have little power. A precise estimate can
+be biased. A procedure that controls the false discovery rate can still
+frequently produce at least one false rejection. The relevant comparison
+therefore depends on the inferential target and how the data were generated.
+
+StatLab evaluates these distinctions in controlled simulation settings where
+the effect, allocation, and outcome distribution are known. The study uses
+paired comparisons within each simulated experiment and records uncertainty
+across independent replications. A separate landing-page case study checks
+aggregate numerical reproducibility and illustrates an identification problem
+that simulation alone cannot resolve.
+
+\section{Related work}
+Welch's unequal-variance comparison motivates the continuous-outcome analysis
+\cite{welch}. Newcombe studied intervals for the difference of two independent
+proportions, including the hybrid interval used here \cite{newcombe}. Deng et
+al.\ introduced CUPED for online experiments, using pre-experiment covariates
+to improve precision \cite{deng}. Lin studied regression adjustment, including
+arm-specific slopes and robust covariance estimation \cite{lin}.
+
+Johari et al.\ studied inference under continuous monitoring
+\cite{johari}. The present study uses a fixed schedule with a union-bound
+correction. For simultaneous tests, Benjamini and Hochberg developed a
+step-up procedure for false discovery rate control \cite{bh}. Benjamini and
+Yekutieli established control for a class of positively dependent tests that
+includes the one-sided Gaussian design used here \cite{by}.
+
+The causal analysis uses potential outcomes and the identification conditions
+described by Hern\'an and Robins \cite{hernan}. Bang and Robins describe double
+robustness in causal estimation \cite{bang}. Shook-Sa et al.\ distinguish
+variance estimates that account for fitted parametric nuisance models from
+variance estimates that treat their fitted values as fixed \cite{shook}.
+
+\section{Research questions}
+\begin{enumerate}
+  \item How do sample size, allocation, and outcome distribution affect
+    Type I error, power, and confidence interval coverage?
+  \item How much precision and power do CUPED and interacted regression
+    adjustment provide under different pre-treatment correlations?
+  \item How do repeated looks and multiple simultaneous tests change
+    false-positive rates, and what are the costs of error control?
+  \item How well do crude, regression, weighting, and augmented estimators
+    recover a population average treatment effect under confounding,
+    model misspecification, and limited overlap?
+\end{enumerate}
+
+\section{Statistical methods}
+\subsection{Reliability and power}
+Let $A\in\{0,1\}$ denote treatment assignment, $n_a$ denote the size of arm
+$a$, and $\bar Y_a$ and $s_a^2$ denote its sample mean and variance.
+The effect estimate is $\widehat\delta=\bar Y_1-\bar Y_0$. For continuous
+outcomes Welch's statistic uses
+\[
+  \widehat s=\sqrt{s_1^2/n_1+s_0^2/n_0},\qquad
+  \nu=\frac{(v_1+v_0)^2}{v_1^2/(n_1-1)+v_0^2/(n_0-1)},
+  \quad v_a=s_a^2/n_a .
+\]
+Its two-sided interval is $\widehat\delta\pm t_{\nu,1-\alpha/2}\widehat s$.
+In the known-variance Gaussian benchmark the standard error $s$ is fixed,
+and the power of the two-sided test at effect $\delta$ is
+\[
+  \Phi(|\delta|/s-z_{1-\alpha/2})
+  +\Phi(-|\delta|/s-z_{1-\alpha/2}).
+\]
+For skewed outcomes, the percentile interval uses the 2.5th and 97.5th
+percentiles of 399 differences in means resampled independently within arms.
+
+For binary outcomes the estimate is $\widehat p_1-\widehat p_0$. The pooled
+$Z$ test uses the pooled event probability in its null standard error. Fisher's
+two-sided exact test conditions on the table margins. Both comparisons report
+the same Newcombe hybrid interval, which combines Wilson limits for the
+separate proportions. The interval and hypothesis tests use different
+constructions, so a reported rejection need not coincide with interval exclusion
+of zero.
+
+\subsection{Covariate adjustment}
+CUPED adjusts each outcome by $Y_i^*=Y_i-\widehat\theta(X_i-\bar X)$,
+where $X$ is a pre-treatment covariate and $\widehat\theta$ is the ratio
+of the pooled within-arm outcome--covariate cross-product to the pooled
+within-arm covariate sum of squares. The adjusted treatment contrast equals the
+coefficient on $A$ in a regression of $Y$ on an intercept, $A$, and
+$X-\bar X$. Its uncertainty uses the leverage-adjusted HC2 covariance.
+Interacted OLS also fits $A(X-\bar X)$. To account for sampling the covariate mean
+when targeting a population effect, its variance estimate adds
+$\widehat\beta_{AX}^2s_X^2/(n_0+n_1)$ to the HC2 variance for the treatment
+coefficient.
+
+For a single covariate, the ideal coefficient
+$\theta^*=\Cov(Y,X)/\Var(X)$ gives
+$\Var(Y^*)=\Var(Y)(1-\rho^2)$ when $\rho$ is the outcome--covariate
+correlation. In the ideal study design this ratio also applies to the treatment
+contrast. Empirical variance reduction is
+$1-\widehat{\Var}(\widehat\delta_{\rm adj})/
+\widehat{\Var}(\widehat\delta_{\rm raw})$ across paired replications.
+
+\subsection{Scheduled monitoring and multiplicity}
+At scheduled look $j$, each normal arm contains $n_j$ observations and the
+two-sided test uses $Z_j=(\bar Y_{1,j}-\bar Y_{0,j})/\sqrt{2/n_j}$.
+Fixed-horizon inference uses only the final look at level $\alpha$. Naive
+monitoring rejects at the first $p_j\leq\alpha$. Scheduled Bonferroni rejects at
+the first $p_j\leq\alpha/K$ for $K$ predefined looks. Each look uses cumulative
+data. Under the null, the probability of any scheduled Bonferroni rejection is
+bounded by $\sum_{j=1}^K P(p_j\leq\alpha/K)\leq\alpha$, regardless of dependence
+between these looks.
+
+For families of $m$ simultaneous one-sided tests, the unadjusted procedure
+uses $p_j\leq\alpha$ and Bonferroni uses $p_j\leq\alpha/m$. The
+Benjamini--Hochberg (BH) procedure rejects up through the largest rank $i$
+that satisfies $p_{(i)}\leq i\alpha/m$. With $V$ false rejections and $D$
+total rejections, family-wise error rate (FWER) is $P(V>0)$ and false
+discovery rate (FDR) is $E[V/\max(D,1)]$. Power in a mixed family is the
+mean fraction of true alternatives rejected. The equicorrelated Gaussian
+design with nonnegative correlations gives positive regression dependence
+on the true-null subset for these one-sided tests \cite{by}.
+
+\subsection{Causal estimators}
+The target is the population average treatment effect
+$\tau=E[Y(1)-Y(0)]$. Identification requires consistency, conditional
+exchangeability given measured $X$, and positivity. Let
+$e(X)=P(A=1\mid X)$ and $m_a(X)=E[Y\mid A=a,X]$. The crude estimator compares
+observed arm means. The outcome-regression estimator averages
+$\widehat m_1(X_i)-\widehat m_0(X_i)$ across sampled units. The
+Horvitz--Thompson inverse probability weighted (IPW) estimator averages
+$A_iY_i/\widehat e_i-(1-A_i)Y_i/(1-\widehat e_i)$. Its augmented form
+(AIPW) is
+\[
+\widehat\tau_{\rm AIPW}=
+\frac{1}{n}\sum_{i=1}^n
+\left[
+ \widehat m_{1i}-\widehat m_{0i}
+ +\frac{A_i(Y_i-\widehat m_{1i})}{\widehat e_i}
+ -\frac{(1-A_i)(Y_i-\widehat m_{0i})}{1-\widehat e_i}
+\right].
+\]
+For candidate models $\widetilde e$ and $\widetilde m_a$, the conditional
+bias of the augmented score is
+$(\widetilde e-e)\{(\widetilde m_1-m_1)/\widetilde e+
+(\widetilde m_0-m_0)/(1-\widetilde e)\}$. It vanishes if the propensity
+model is correct or both arm-specific outcome means are correct, under the
+stated identification conditions. Precision still depends on the weight
+distribution and the quality of the nuisance fits.
+
+The nuisance models are logistic regression for propensity and separate
+linear regressions for arm-specific outcomes. A stacked sandwich covariance
+propagates the fitted-model uncertainty. If $\psi_i$ is the joint estimating
+equation, $B$ the empirical negative Jacobian of its mean, and $M$ the
+empirical covariance of its scores, the parameter covariance is
+$B^{-1}MB^{-\mathsf T}/n$. The implementation uses the equivalent propagated
+influence values. Causal intervals use normal critical values for
+regression, IPW and AIPW, and a Welch interval for the crude comparison.
+Weights use the fitted probabilities without clipping. Arm-specific effective
+sample size is $(\sum_i w_i)^2/\sum_i w_i^2$.
+
+\section{Experimental design}
+The approved matrix fixes $\alpha=0.05$, with 29 primary conditions at
+10{,}000 replications and 13 stress conditions at 5{,}000. It contains
+16 reliability, eight adjustment, four monitoring, four simultaneous-test,
+and ten causal conditions. Sample sizes below refer to both arms combined.
+Each replication generates a fresh experiment or test family. Methods in a
+condition share the same replication indices. Bootstrap draws have a
+separate random stream.
+
+The reliability conditions use normal, centered exponential, scaled Student
+$t_3$, or binomial outcomes. Continuous alternatives shift the treatment
+mean by 0.35. The skewed stress case has $N=80$ and treatment allocation 0.3.
+The binomial study uses baseline rates 0.02 or 0.12, and alternatives of
+0.05 or 0.03 in probability units, respectively.
+The ideal adjustment conditions draw $X\sim N(0,1)$ independently before
+assignment and set
+$Y(a)=a\delta+\rho X+\sqrt{1-\rho^2}\,\epsilon$.
+The balanced correlation series uses $N=200$ and effect $\delta=0.25$.
+The nonlinear stress case keeps those values, adds a centered quadratic
+term to both arms, and changes the treatment slope. Its treatment allocation
+is 0.25, and it uses 5{,}000 replications.
+
+The monitoring designs use four or ten equally spaced looks with a total
+budget of 400 observations, known unit variance, and a mean shift of zero
+or 0.3. The ten-look designs use 5{,}000 replications each.
+The multiple-testing designs use 20 Gaussian statistics with unit variance,
+with zero or five mean shifts of 2.5 and equicorrelation zero or 0.4.
+The causal designs draw $X$ uniformly on $[-\sqrt3,\sqrt3]$ and set
+$Q=X^2-1$. Assignment is Bernoulli with probability
+$\operatorname{expit}\{s(0.8X+0.9Q)\}$ for $s=0,1,2.5$. Potential outcomes
+are $Y(a)=1+X+Q+a(0.5+0.5X)+\epsilon$ with independent standard normal
+noise. Since $E[X]=0$, the true ATE is 0.5. Misspecified working models
+omit $Q$. The strong-assignment condition ($s=2.5$) has weak overlap.
+
+Empirical Type I error and power are rejection proportions at the null and
+alternative. Confidence interval coverage is the fraction of intervals
+containing the known truth. Bias is the mean estimation error, and RMSE is
+the square root of mean squared estimation error. Monte Carlo standard errors
+(MCSEs) use the sample standard deviation of the replication-level statistic
+divided by $\sqrt R$ for $R$ valid replications. Paired contrasts use the
+replication-level difference, or a paired delta method for nonlinear summaries.
+Bernoulli estimates also receive 95\% Wilson Monte Carlo intervals in the
+archived tables. These intervals quantify simulation precision separately
+from the confidence intervals computed within individual experiments.
+Each planned replication and method evaluation completed successfully.
+
+\section{Results}
+\subsection{RQ1: Statistical reliability}
+For balanced normal outcomes with effect 0.35, empirical known-variance power
+was 34.80\% (MCSE 0.48 percentage points, pp) at $N=80$ and 93.60\%
+(0.24 pp) at $N=400$. Analytical power was 34.67\% and 93.82\%,
+respectively. Welch RMSE fell from 0.2242 to 0.1001 in those two cases.
+Welch rejection in the normal null conditions ranged from 4.70\% to 4.83\%.
+Figure~\ref{fig:power} compares the normal and binary alternatives.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{02_reliability_power.pdf}
+  \caption{Empirical power for normal and binary alternatives. The diagonal
+  marks equality with analytical known-normal power. Error bars are 95\%
+  Wilson Monte Carlo intervals.}
+  \label{fig:power}
+\end{figure}
+
+\begin{samepage}
+At $N=100$ with a 2\% baseline, pooled $Z$ rejected 1.52\% of nulls (MCSE
+0.17 pp) and Fisher rejected 0.36\% (0.08 pp). Both were conservative
+in this sparse design. Their power was 23.72\% and 15.72\% under a five-point
+increase, a paired difference of 8.00 pp (MCSE 0.38 pp). The shared Newcombe
+interval covered 99.64\% of sparse nulls, compared with 95.12\% at
+$N=1{,}600$ and a 12\% baseline.\par
+\end{samepage}
+
+In the skewed alternative, the percentile bootstrap covered 92.12\% and
+Welch covered 93.98\%. The paired coverage gap was 1.86 pp (MCSE 0.21 pp).
+Here both intervals undercovered despite using the same point estimate.
+
+\subsection{RQ2: Variance reduction}
+Empirical CUPED variance reduction at $\rho=0,0.3,0.5,0.7,0.9$ was
+$-0.31$, 8.99, 24.29, 48.31 and 80.88 percent, respectively.
+At $\rho=0.9$ the MCSE was 0.35 pp and the ideal reduction was 81\%.
+The small loss at zero correlation illustrates the finite-sample cost of
+estimating a slope when the covariate carries little information. In the
+$\rho=0.9$ condition, power rose from 41.23\% unadjusted to 98.11\% after
+CUPED, a paired improvement of 56.88 pp (MCSE 0.50 pp). RMSE fell from
+0.1412 to 0.0618, and CUPED coverage was 94.88\% (MCSE 0.22 pp).
+Figure~\ref{fig:cuped} compares both adjustments with the ideal curve.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{03_cuped_correlation.pdf}
+  \caption{Treatment-effect variance reduction across pre-treatment
+  correlations. Error bars span 1.96 Monte Carlo standard errors on either
+  side of the estimate.}
+  \label{fig:cuped}
+\end{figure}
+
+Under nonlinear outcomes and imbalanced allocation, interacted OLS had
+RMSE 0.1623 versus 0.1697 for CUPED, a paired reduction of 0.00739 (MCSE
+0.00089). Interacted OLS bias was $-0.01352$ (MCSE 0.00229), compared with
+$-0.00205$ (0.00240) for CUPED. Coverage was 93.82\% and 93.92\%,
+respectively. Lower RMSE in this case did not imply better coverage. The
+approximate equivalent sample-size reduction suggested by the ideal design
+depends on fixed allocation and inverse-sample-size variance scaling.
+
+\subsection{RQ3: Sequential and multiple testing}
+Table~\ref{tab:looks} shows the error, power, and stopping trade-offs at ten
+looks. Relative to the fixed horizon, naive monitoring increased false
+positives by 14.34 pp (paired MCSE 0.50 pp). The 95\% Wilson Monte Carlo
+interval was 18.27\% to 20.46\% for naive rejection and 2.32\% to 3.23\%
+for scheduled Bonferroni. The scheduled procedure's power cost relative to
+the fixed horizon was 19.74 pp (paired MCSE 0.58 pp). At four looks, the
+null rejection rates were 4.98\%, 11.72\%, and 3.23\% in the same method order.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Ten scheduled looks with a common maximum of 400 observations.
+  The alternative is a mean shift of 0.3. Stopping averages include runs that
+  reached the maximum without rejection.}
+  \label{tab:looks}
+  \begin{tabular}{lrrr}
+    \toprule
+    Procedure & Null rejection (\%) & Power (\%) & Mean stopping $N$, alternative \\
+    \midrule
+    Fixed horizon & 5.00 & 84.70 & 400.0 \\
+    Naive monitoring & 19.34 & 90.14 & 187.6 \\
+    Scheduled Bonferroni & 2.74 & 64.96 & 290.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{05_monitoring_false_positives.pdf}
+  \caption{Null rejection by number of scheduled looks. The horizontal line
+  marks 5\%. Error bars are 95\% Wilson Monte Carlo intervals.}
+  \label{fig:monitoring}
+\end{figure}
+
+Under the independent global null, unadjusted FWER was 64.05\%, compared
+with $1-(1-0.05)^{20}=64.15\%$. Bonferroni and BH gave 4.82\% and 4.96\%.
+In the mixed family with five independent alternatives, BH's power was
+53.04\% versus 37.46\% for Bonferroni, a paired difference of 15.58 pp
+(MCSE 0.19 pp). BH had FDR 3.66\% and FWER 13.30\%, while Bonferroni had
+FDR 1.54\% and FWER 3.58\%. The two corrections target different errors.
+With Gaussian equicorrelation 0.4, mixed-family BH FDR was 3.23\%
+(MCSE 0.10 pp).
+
+\subsection{RQ4: Causal inference}
+At confounded $N=2{,}400$ with both working models correct, crude bias
+was $+1.34782$ and AIPW bias was $+0.00061$. RMSE went from 1.34985 for
+the crude estimate to 0.05064 for AIPW, a paired improvement of 1.29921
+(MCSE 0.00081). With only the propensity model correct, outcome regression
+had bias $+0.65827$. With only the outcome model correct, IPW bias was
+$+0.65235$. Table~\ref{tab:aipw} shows low AIPW bias when either nuisance
+model was correct and substantial bias when both were misspecified.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{AIPW for confounded $N=2{,}400$ and true population ATE 0.5.
+  The zero-coverage row has a 95\% Wilson Monte Carlo upper limit of 0.0384\%.}
+  \label{tab:aipw}
+  \begin{tabular}{lrrr}
+    \toprule
+    Working models & Bias (MCSE) & RMSE & Coverage (\%) \\
+    \midrule
+    Both correct & $+0.00061$ (0.00051) & 0.05064 & 94.79 \\
+    Propensity only correct & $+0.00189$ (0.00064) & 0.06394 & 94.86 \\
+    Outcome only correct & $+0.00097$ (0.00048) & 0.04816 & 94.77 \\
+    Both misspecified & $+0.71450$ (0.00061) & 0.71714 & 0.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{samepage}
+When overlap weakened at $N=600$, the control and treatment mean effective
+sample sizes fell from 183.8 and 237.6 to 123.2 and 99.1. The 95th percentile
+of maximum weights across replications was 321.7 in the limited-overlap
+condition. IPW covered 46.84\% (95\% Wilson Monte Carlo interval 45.46\%
+to 48.23\%); AIPW covered 94.44\%. AIPW RMSE rose from 0.1025 at standard
+overlap to 0.4138 at limited overlap. High coverage in this condition
+coexisted with lower precision. Figure~\ref{fig:overlap} shows the effect of
+overlap on coverage and weights.\par
+\end{samepage}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{09_causal_coverage_overlap.pdf}
+  \caption{Causal interval coverage and weight instability. Coverage bars
+  are 95\% Wilson Monte Carlo intervals. Weight bars show the 5th and 95th
+  percentiles of the per-replication maximum.}
+  \label{fig:overlap}
+\end{figure}
+\FloatBarrier
+
+\section{Historical landing-page case study}
+The archived educational dataset contains 294{,}478 raw records for
+290{,}584 unique visitors. The matched benchmark retains one eligible record
+per visitor after applying the documented assignment and page-exposure rules.
+Control converted at 12.0386\% (17{,}489 of 145{,}274) and treatment at
+11.8808\% (17{,}264 of 145{,}310). The treatment-minus-control difference was
+$-0.1578$ pp, with a two-sided pooled $Z$ $p$-value of 0.1899 and a 95\%
+Wald interval of $[-0.3938,+0.0781]$ pp. The same aggregate counts were
+reproduced from SQLite and Python.
+
+Repeated records and conflicts between group labels and observed page
+exposures complicate interpretation. A reconciled sample count and close
+agreement among cohort sensitivity estimates cannot verify the original
+assignment. Restricting to consistent exposures can also select visitors
+based on observed behavior. The observed rates describe the documented
+cohort and do not establish a causal rollout conclusion. The data supply
+no verified pre-treatment CUPED covariate. Dataset redistribution rights
+are unverified, and the synthetic study is independently reproducible.
+
+\section{Discussion}
+The reliability results distinguish expected statistical behavior from
+implementation errors. Known-normal power was close to its analytical value
+at both sample sizes. The two rare-event tests were conservative, with
+discreteness particularly visible in Fisher's test. The skewed outcome case
+also shows why interval calibration needs direct assessment even when two
+procedures agree exactly on the estimated effect.
+
+Adjustment was most useful when the baseline covariate explained outcome
+variation. The nonlinear and imbalanced condition illustrates a trade-off
+between finite-sample bias and precision. For experiment monitoring,
+declaring a schedule and an error allocation changed both rejection behavior
+and the distribution of sample size at stopping. The BH comparison
+illustrates how targeting FDR can increase discovery power while allowing
+a higher probability of any false discovery.
+
+The causal examples separate identification, nuisance-model specification,
+and precision. AIPW's low bias with one correct model follows from the
+augmented score under the stated identification conditions. Near-nominal
+coverage in several parametric designs is an empirical result about the
+intervals used here, while the joint-misspecification and low-overlap
+conditions show different failure modes.
+
+\section{Limitations}
+The simulation uses independent observations, a small set of normal,
+skewed, heavy-tailed, and binary distributions, and deliberately simplified
+causal models. Real experiments may have dependence, interference, changing
+exposure, or unmeasured covariates. The scaled $t_3$ outcome has an infinite
+fourth moment, limiting conventional MCSE approximations for squared-error
+metrics. Tests of sparse binary outcomes and percentile-bootstrap intervals
+may behave differently at other event rates or sample sizes.
+
+The monitoring results apply to scheduled looks and known-variance Gaussian
+outcomes. The multiplicity results use independent or positively
+equicorrelated one-sided Gaussian statistics. The causal designs assume that
+the confounder is observed, and double robustness does not resolve
+unmeasured confounding or restore information lost through weak overlap.
+The historical data provide insufficient evidence to reconstruct a clean
+assignment record.
+
+\section{Conclusion}
+Statistical reliability depended on the error target, outcome distribution,
+and data-generating assumptions. CUPED gave substantial gains when the
+pre-treatment covariate was informative. Repeated unadjusted monitoring
+inflated false positives, and simple scheduled control carried a measurable
+power cost. AIPW was effective with at least one correctly specified nuisance
+model in these designs, while misspecification and weak overlap remained
+important sources of error. The case study shows the separate role of
+assignment and exposure quality in making an experimental decision.
+
+\section{Reproducibility}
+The frozen matrix is in \path{studies/matrix.toml}. The study used
+PCG64 with root seed 20261202 and final stage 2, and derived each stream
+from its stage, condition ID, and replication index. The independent
+artifact audit recalculated 822 metric rows and 542 paired contrasts,
+reproduced 126 same-seed rows, and verified 108 file checksums. The original
+simulation took 104.61 seconds with six workers. The peak sampled sum of
+resident memory across worker processes and the coordinator was 953.2 MiB,
+which can include shared pages more than once. Runtime and memory depend on
+the local machine and workload.
+
+The locked Python environment, compressed replication records, audit and
+plotting code, nine figure types, and numerical tables are included in the
+repository. The synthetic figures and tables can be regenerated from
+preserved evidence without rerunning the full matrix or accessing historical
+raw data. The complete automated suite contains 66 passing tests in the
+data-equipped verification environment.
+
+\paragraph{AI assistance.}
+OpenAI Codex assisted with software implementation, testing, artifact
+verification, and report drafting. The report identifies the numerical
+evidence and the methodological references used for the analysis.
+
+\begin{thebibliography}{10}
+\bibitem{welch}
+B. L. Welch. The generalization of Student's problem when several different
+population variances are involved. \emph{Biometrika}, 34(1--2):28--35, 1947.
+\href{https://doi.org/10.1093/biomet/34.1-2.28}{DOI}.
+
+\bibitem{newcombe}
+R. G. Newcombe. Interval estimation for the difference between independent
+proportions: comparison of eleven methods. \emph{Statistics in Medicine},
+17(8):873--890, 1998. \href{https://pubmed.ncbi.nlm.nih.gov/9595617/}{PubMed}.
+
+\bibitem{deng}
+A. Deng, Y. Xu, R. Kohavi, and T. Walker. Improving the sensitivity of online
+controlled experiments by utilizing pre-experiment data. In
+\emph{Proceedings of the Sixth ACM International Conference on Web Search and
+Data Mining}, pp. 123--132, 2013.
+\href{https://doi.org/10.1145/2433396.2433413}{DOI}.
+
+\bibitem{lin}
+W. Lin. Agnostic notes on regression adjustments to experimental data:
+Reexamining Freedman's critique. \emph{Annals of Applied Statistics},
+7(1):295--318, 2013. \href{https://doi.org/10.1214/12-AOAS583}{DOI}.
+
+\bibitem{johari}
+R. Johari, P. Koomen, L. Pekelis, and D. Walsh. Always valid inference:
+Continuous monitoring of A/B tests. \emph{Operations Research},
+70(3):1806--1821, 2022. \href{https://doi.org/10.1287/opre.2021.2135}{DOI}.
+
+\bibitem{bh}
+Y. Benjamini and Y. Hochberg. Controlling the false discovery rate: a practical
+and powerful approach to multiple testing.
+\emph{Journal of the Royal Statistical Society: Series B}, 57(1):289--300,
+1995. \href{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}{DOI}.
+
+\bibitem{by}
+Y. Benjamini and D. Yekutieli. The control of the false discovery rate
+in multiple testing under dependency. \emph{Annals of Statistics},
+29(4):1165--1188, 2001. \href{https://doi.org/10.1214/aos/1013699998}{DOI}.
+
+\bibitem{hernan}
+M. A. Hern\'an and J. M. Robins. \emph{Causal Inference: What If}.
+Chapman \& Hall/CRC, 2020. \href{https://miguelhernan.org/whatifbook}{Book}.
+
+\bibitem{bang}
+H. Bang and J. M. Robins. Doubly robust estimation in missing data and causal
+inference models. \emph{Biometrics}, 61(4):962--972, 2005.
+\href{https://doi.org/10.1111/j.1541-0420.2005.00377.x}{DOI}.
+
+\bibitem{shook}
+B. E. Shook-Sa, P. N. Zivich, C. Lee, K. Xue, R. K. Ross, J. K. Edwards,
+J. S. A. Stringer, and S. R. Cole. Double robust variance estimation with
+parametric working models. \emph{Biometrics}, 81(2):ujaf054, 2025.
+\href{https://doi.org/10.1093/biomtc/ujaf054}{DOI}.
+\end{thebibliography}
+\end{document}

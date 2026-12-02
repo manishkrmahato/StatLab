@@ -1,5 +1,7 @@
 studies/matrix.toml text eol=lf
 uv.lock text eol=lf
+reports/manuscript/*.tex text eol=lf
+reports/manuscript/*.pdf -text
 reports/research/**/*.json text eol=lf
 reports/research/**/*.csv text eol=lf
 reports/research/**/*.md text eol=lf
